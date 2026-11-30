@@ -281,7 +281,7 @@ function pfDash(){
  /* заказы */
  r+='<section class="dpf-sec"><div class="dpf-sh2"><h2>'+PFL.orders+'</h2>'+(H.length?'<span>'+H.length+'</span>':'')+'</div>';
  if(H.length){r+='<div class="dpf-list">';H.slice(0,pfOn).forEach(function(o,i){var d=_pfDate(o);
-   r+='<div class="dpf-row"><div class="dpf-date"><b>'+(d?d.getDate():"")+'</b><span>'+(d?PFL.mn[d.getMonth()]:"")+'</span></div>'
+   r+='<div class="dpf-row" data-ri="'+(function(){var L=[];try{L=JSON.parse(localStorage.getItem("st_order_history")||"[]")}catch(e){}for(var k=0;k<L.length;k++)if(L[k]&&L[k].ts===o.ts&&L[k].total===o.total)return k;return i})()+'"><div class="dpf-date"><b>'+(d?d.getDate():"")+'</b><span>'+(d?PFL.mn[d.getMonth()]:"")+'</span></div>'
     +'<div class="dpf-ri"><div class="dpf-rt">'+pfE(_pfBrName(o.branch))+' <em>'+("delivery"===o.type?PFT.deliv:PFT.pick)+(o.orderNum?' · '+pfE(o.orderNum):'')+'</em></div>'
     +'<div class="dpf-rs">'+pfE(o.itemsList&&o.itemsList.length?o.itemsList.map(function(x){return _pfTr(x.name)+(x.qty>1?" ×"+x.qty:"")}).join(", "):o.items||"")+'</div></div>'
     +'<div class="dpf-sum">'+Number(o.total).toLocaleString("ru").replace(/\s/g," ")+' ₸</div>'
