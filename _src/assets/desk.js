@@ -285,7 +285,7 @@ function pfDash(){
     +'<div class="dpf-ri"><div class="dpf-rt">'+pfE(_pfBrName(o.branch))+' <em>'+("delivery"===o.type?PFT.deliv:PFT.pick)+(o.orderNum?' · '+pfE(o.orderNum):'')+'</em></div>'
     +'<div class="dpf-rs">'+pfE(o.itemsList&&o.itemsList.length?o.itemsList.map(function(x){return _pfTr(x.name)+(x.qty>1?" ×"+x.qty:"")}).join(", "):o.items||"")+'</div></div>'
     +'<div class="dpf-sum">'+Number(o.total).toLocaleString("ru").replace(/\s/g," ")+' ₸</div>'
-    +'<span class="dpf-acts">'+(o.itemsList&&o.itemsList.length?'<button type="button" class="dpf-pill" onclick="_pfRep('+(function(){var L=[];try{L=JSON.parse(localStorage.getItem("st_order_history")||"[]")}catch(e){}for(var k=0;k<L.length;k++)if(L[k]&&L[k].ts===o.ts&&L[k].total===o.total)return k;return i})()+')">'+PFL.repBtn+'</button>':'')+(window._pfRateBtn?_pfRateBtn(o,"dpf-pill"):'')+'</span></div>'});
+    +'<span class="dpf-acts"><button type="button" class="dpf-pill" onclick="_pfOrd(this.closest(\'.dpf-row\').getAttribute(\'data-ri\'))">'+(document.documentElement.lang==="kk"?"Толығырақ":"Подробнее")+'</button>'+'</span></div>'});
   r+='</div>'+(H.length>pfOn?'<button type="button" class="dpf-more" data-k="o">'+PFL.more+'</button>':'')}
  else r+='<div class="dpf-empty">'+PFL.noOrd+'<a class="dpf-pill" href="./">'+PFT.menu+'</a></div>';
  r+='</section>';
