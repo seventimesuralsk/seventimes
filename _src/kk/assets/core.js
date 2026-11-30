@@ -688,13 +688,13 @@ if(typeof openProfile=="function"){var _pfOP=openProfile;openProfile=function(){
   try{logStat("order","Заказ:"+n.orderNum+" | Повтор в один клик | Филиал:"+_pfBrName(o.branch)+" | Сумма:"+o.total)}catch(e){}
   try{logGuestEvent("Повторил заказ","В один клик")}catch(e){}
   showToast(OT.rep);setTimeout(function(){try{_pfRender()}catch(e){}try{window.pfDash&&pfDash()}catch(e){}},400)};
- window._pfOrd=function(i){var L=_pfJ("st_order_history",[]),o=L[i];if(!o)return;var x=o.x||{},d=o.type==="delivery";
+ window._pfOrd=function(i){var L=_pfJ("st_order_history",[]),o=L[i];if(!o)return;var d=o.type==="delivery",x=o.x;if(!x){var P=loadClientProfile()||{};x={addr:P.street?"ул. "+P.street+(P.house?", дом "+P.house:"")+(P.entrance?", подъезд "+P.entrance:"")+(P.flat?", кв. "+P.flat:"")+(P.floor?", этаж "+P.floor:""):"",cut:P.cutlery!=null?P.cutlery:"",pay:P.pay||"",old:1}}
   function row(k,v){return'<div class="pod-r"><span>'+k+"</span><span>"+E(v)+"</span></div>"}
   var tm=hhmm(o.ts),h='<div class="pod-h"><small>'+OT.t+(o.orderNum?" "+E(o.orderNum):"")+'</small><button type="button" class="pod-x" aria-label="'+OT.close+'" onclick="_pfOrdX()">×</button></div>';
   h+=row(OT.when,(o.dateStr||"")+(tm?", "+tm:""))+row(OT.br,_pfBrName(o.branch))+row(OT.type,d?OT.dl:OT.pk);
   if(d)h+=row(OT.addr,x.addr||OT.nd);else h+=row(OT.pick,x.pick||OT.nd);
   if(d)h+=row(OT.cut,x.cut!=null&&x.cut!==""?String(x.cut):OT.nd)+row(OT.pay,x.pay==="cash"?OT.cash:x.pay?OT.kaspi:OT.nd);
-  h+=row(OT.draw,x.draw?OT.yes:OT.nob);
+  h+=row(OT.draw,x.old?OT.nd:x.draw?OT.yes:OT.nob);
   h+='<div class="pod-s">'+OT.items+"</div>";(o.itemsList||[]).forEach(function(it){h+='<div class="pod-i"><span>'+E(_pfTr(it.name))+" × "+it.qty+"</span><span>"+(it.price?(it.price*it.qty).toLocaleString("ru")+" ₸":"")+"</span></div>"});
   h+='<div class="pod-t"><span>'+OT.tot+"</span><span>"+Number(o.total||0).toLocaleString("ru")+' ₸</span></div><div class="pod-b">'+((o.msg||o.itemsList&&o.itemsList.length)?'<button type="button" class="pod-btn" onclick="_pfOrdX();_pfRep('+i+')">'+OT.repB+"</button>":"")+_pfRateBtn(o,"pod-btn o")+"</div>";
   var ov=document.createElement("div");ov.className="pod-ov";ov.id="podOv";ov.innerHTML='<div class="pod" role="dialog" aria-modal="true">'+h+"</div>";ov.onclick=function(e){e.target===ov&&_pfOrdX()};_pfOrdX();document.body.appendChild(ov)};
