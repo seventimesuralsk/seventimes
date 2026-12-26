@@ -7,15 +7,14 @@
 //    просто добавляются в него по мере просмотра, старые остаются лежать вечно
 //    (пока сам браузер гостя не решит почистить место на диске).
 
-const APP_CACHE = "seventimes-app-7d9dc7cd";
+const APP_CACHE = "seventimes-app-92e72c9b";
 const IMAGE_CACHE = "seventimes-images"; // без номера версии — стабильное имя навсегда
 
 const APP_SHELL = [
   "./",
-  "./index.html",
-  "assets/core.css?v=aa698cb7",
-  "assets/core.js?v=194d6ce6",
-  "assets/menu.js?v=e3595360"
+  "assets/core.css?v=e352670f",
+  "assets/core.js?v=215d14c2",
+  "assets/menu.js?v=162a1707"
 ];
 
 self.addEventListener("install", function (event) {
@@ -71,7 +70,7 @@ self.addEventListener("fetch", function (event) {
       return caches.match(req, { cacheName: APP_CACHE, ignoreSearch: true }).then(function (cached) {
         if (cached) return cached;
         var u = req.url.split("#")[0].split("?")[0], root = self.registration.scope;
-        return u === root || u === root + "index.html" ? caches.match("./index.html", { cacheName: APP_CACHE }) : null;
+        return u === root || u === root + "index.html" ? caches.match("./", { cacheName: APP_CACHE }) : null;
       });
     };
     event.respondWith(new Promise(function (resolve) {
