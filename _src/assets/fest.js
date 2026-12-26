@@ -109,3 +109,22 @@ function go(){ var st=document.createElement("style");st.textContent=
  requestAnimationFrame(function(){ov.classList.add("on")});function close(){ov.classList.remove("on");setTimeout(function(){ov.remove()},300)}
  ov.querySelector(".nz-b").onclick=close;ov.addEventListener("click",function(e){if(e.target===ov)close()})}
 function run(){setTimeout(go,1500)}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()}();;
+/* Короткий день: окно 27.12.2026 00:00 – 28.12 23:59 (Уральск), на каждом заходе. Проверка вида: ?sd=1 (накануне) / ?sd=2 (в сам день) / ?sd=3 (после 18:30) */
+!function(){var A=1798311600000,D=1798398000000,E=1798464600000,Z=1798484400000,kk=document.documentElement.lang==="kk",q=location.search;if(/[?&](paint=1|add=|repeat=)/.test(q))return;
+var m=/[?&]sd=([123])/.exec(q),n=Date.now();if(!m&&(n<A||n>=Z))return;var ph=m?+m[1]:n<D?1:n<E?2:3;
+var T=kk?{d:"28 желтоқсан",h:["","Ертең ерте жабыламыз","Бүгін ерте жабыламыз","Бүгін жабылдық"][ph],r:[["Барлық филиал","18:30-ға дейін"],["Жеткізу","18:00-ге дейін"]],t:"29 желтоқсаннан бастап әдеттегі уақытта жұмыс істейміз.",b:"Түсінікті"}
+ :{d:"28 декабря",h:["","Завтра закроемся раньше","Сегодня закроемся раньше","Сегодня уже закрыты"][ph],r:[["Все филиалы","до 18:30"],["Доставка","до 18:00"]],t:"С 29 декабря работаем как обычно.",b:"Понятно"};
+function go(){var st=document.createElement("style");st.textContent=
+ ".sd-ov{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,4,6,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}.sd-ov.on{opacity:1}"+
+ ".sd-c{width:100%;max-width:340px;box-sizing:border-box;border-radius:26px;padding:34px 26px 22px;text-align:center;background:#fff;color:#1d1d1f;box-shadow:0 24px 70px rgba(0,0,0,.3);transform:translateY(12px) scale(.98);transition:transform .45s cubic-bezier(.16,1,.3,1)}.sd-ov.on .sd-c{transform:none}"+
+ ".sd-d{font-size:14px;color:#7a1128}.sd-n{margin-top:10px;font-size:76px;line-height:1;font-weight:200;letter-spacing:-.045em;font-variant-numeric:tabular-nums}"+
+ ".sd-h{margin-top:12px;font-size:20px;line-height:1.3;font-weight:400;letter-spacing:-.015em}.sd-r{margin-top:22px;border-top:1px solid rgba(0,0,0,.08)}"+
+ ".sd-r div{display:flex;justify-content:space-between;gap:12px;padding:13px 2px;border-bottom:1px solid rgba(0,0,0,.08);font-size:15px}.sd-r span:first-child{color:#6e6e73}"+
+ ".sd-t{margin-top:14px;font-size:13px;line-height:1.45;color:#6e6e73}.sd-b{width:100%;margin-top:20px;padding:15px 0;border:0;border-radius:999px;background:#7a1128;color:#fff;font-family:inherit;font-size:16px;line-height:1;font-weight:400;cursor:pointer}"+
+ "@media (prefers-reduced-motion:no-preference){.sd-ov{transition-duration:.35s!important}.sd-c{transition-duration:.45s!important}}";document.head.appendChild(st);
+ var ov=document.createElement("div");ov.className="sd-ov";ov.id="sdOv";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label",T.d+". "+T.h);
+ ov.innerHTML='<div class="sd-c"><div class="sd-d">'+T.d+'</div><div class="sd-n">18:30</div><div class="sd-h">'+T.h+'</div><div class="sd-r">'+T.r.map(function(x){return"<div><span>"+x[0]+"</span><span>"+x[1]+"</span></div>"}).join("")+'</div><div class="sd-t">'+T.t+'</div><button type="button" class="sd-b">'+T.b+"</button></div>";
+ document.body.appendChild(ov);requestAnimationFrame(function(){ov.classList.add("on")});
+ function close(){ov.classList.remove("on");setTimeout(function(){ov.remove()},350)}
+ ov.querySelector(".sd-b").onclick=close;ov.addEventListener("click",function(e){e.target===ov&&close()})}
+function run(){setTimeout(go,900)}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()}();

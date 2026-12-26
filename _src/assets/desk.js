@@ -190,19 +190,17 @@ function esc(e){
 function reveal(){
  if(!("IntersectionObserver" in window))return;
  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("dk-in");io.unobserve(en.target)}})},{rootMargin:"0px 0px -8% 0px"});
- /* плитки «Сейчас у нас»: поднимаются по очереди при прокрутке. ctxCard и промо пересоздаются скриптами —
+ /* плитки «Сейчас у нас»: поднимаются по очереди при прокрутке. промо пересоздаются скриптами —
     проверяем заново; анимируем только то, что ещё ниже экрана (видимое не мигает) */
  var t0=Date.now();
- var scan=function(){nowRow();[$("#ctxCard")].concat($$("#promoCarousel .promo-card-ring")).forEach(function(e){if(!e||e.dataset.dkt)return;e.dataset.dkt=1;
+ var scan=function(){nowRow();$$("#promoCarousel .promo-card-ring").forEach(function(e){if(!e||e.dataset.dkt)return;e.dataset.dkt=1;
    if(Date.now()-t0<6000||e.getBoundingClientRect().top>innerHeight*.92){e.classList.add("dk-tile");io.observe(e)}})};
  scan();var sh=$("#appShell"),pc=$("#promoCarousel");
  sh&&new MutationObserver(scan).observe(sh,{childList:true});pc&&new MutationObserver(scan).observe(pc,{childList:true})}
-/* «Холодильник пустой?» и промо («Армандар» и др.) — одним рядом: плашку и промо кладём в общий ряд.
-   Скрипты главной пересоздают их на месте (replaceWith/innerHTML) — ряд сохраняется; если плашка вставлена заново рядом — возвращаем */
+/* промо («Армандар» и др.) — в общий ряд #dkNow; скрипты главной пересоздают карточки на месте, ряд сохраняется */
 function nowRow(){
  var pc=$("#promoCarousel");if(!pc)return;var w=$("#dkNow");
  if(!w){w=document.createElement("section");w.id="dkNow";pc.parentNode.insertBefore(w,pc)}
- var cc=$("#ctxCard");if(cc&&cc.parentNode!==w)w.insertBefore(cc,w.firstChild);
  if(pc.parentNode!==w)w.appendChild(pc)}
 function unNow(){var w=$("#dkNow");if(!w)return;var p=w.parentNode;Array.prototype.slice.call(w.children).forEach(function(e){p.insertBefore(e,w)});w.remove()}
 
