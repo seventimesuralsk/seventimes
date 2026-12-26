@@ -85,43 +85,12 @@ html[data-page=pz-set] .pg-title,html[data-page=pz-set] .pg-back{color:#2b1418}
 .pz-set .row b{color:rgba(43,20,24,.55)}
 .pz-set .tot{display:flex;justify-content:space-between;padding:18px 0 0;font-size:18px;color:var(--acc)}
 
-/* ============ РОЗЫГРЫШ — чёрное и розовое золото ============ */
-html[data-page=pz-draw],html[data-page=pz-draw] body,html[data-page=pz-draw] .pg-wrap{background:#060304}
-html[data-page=pz-draw] .pg-head{background:rgba(6,3,4,.7);border-bottom:1px solid rgba(255,255,255,.05)}
-html[data-page=pz-draw] .pg-title,html[data-page=pz-draw] .pg-back{color:#f3eef0}
-.pz-dr{--acc:#e8b4c0;--hl:rgba(255,255,255,.08);color:#f3eef0}
-.pz-dr .hero{position:relative;height:50vh;height:50svh;max-height:480px;min-height:360px;overflow:hidden}
-.pz-dr .ph{position:absolute;inset:0;background:#2a0710 url(../img/promo-iphone.7bb11b83.webp) 88% 50%/auto 118% no-repeat;animation:pzKen 20s ease-out both}
-.pz-dr .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,3,4,.15) 0,rgba(6,3,4,.05) 35%,rgba(6,3,4,.88) 76%,#060304 100%)}
-.pz-dr .ht{position:absolute;left:0;right:0;bottom:36px;padding:0 28px;text-align:center}
-.pz-dr .eb{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--acc)}
-.pz-dr h1{margin:16px 0 10px;font-size:clamp(44px,12.5vw,82px);line-height:1;letter-spacing:-.045em;font-weight:400;color:#fff}
-.pz-dr .sub{font-size:18px;color:rgba(243,238,240,.7)}
-.pz-dr .cd{display:flex;flex-direction:column;align-items:center;gap:20px;padding-top:8px;text-align:center}
-.pz-dr .chip{color:var(--acc)}
-.pz-dr .chip .dot{background:var(--acc)}
-.pz-dr .chip.off{color:rgba(243,238,240,.6)}
-.pz-dr .chip.off .dot{background:rgba(243,238,240,.4)}
-.pz-dr .tile b{color:#fff}
-.pz-dr .tile i{color:rgba(243,238,240,.35)}
-.pz-dr .cap{font-size:13px;letter-spacing:.04em;color:rgba(243,238,240,.45)}
-.pz-dr .pz-h{color:var(--acc)}
-.pz-dr ol{list-style:none;margin:0;padding:0;counter-reset:s;border-top:1px solid var(--hl)}
-.pz-dr ol li{display:flex;gap:20px;padding:18px 0;border-bottom:1px solid var(--hl);font-size:16px;line-height:1.45;counter-increment:s}
-.pz-dr ol li:before{content:counter(s,decimal-leading-zero);flex:none;width:24px;font-size:13px;line-height:23px;color:var(--acc);font-variant-numeric:tabular-nums}
-.pz-dr .muted{margin-top:16px;color:rgba(243,238,240,.45)}
-.pz-dr .main{padding:0 0 22px;font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:400;color:#fff}
-.pz-dr .main span{display:block;margin-bottom:10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(243,238,240,.45)}
-.pz-dr .row span{color:rgba(243,238,240,.85)}
-.pz-dr .live-p{font-size:18px;line-height:1.4;color:#fff}
-
 @media (prefers-reduced-motion:no-preference){
 .pz .rv.in{animation-duration:1.4s!important;animation-delay:var(--dl,0s)!important}
 .pz .tile b.tk{animation-duration:.6s!important}
 .pz .chip.live .dot{animation-duration:2.4s!important}
 .pz-gh .glow{animation-duration:12s!important}
 .pz-gh .shot img,.pz-set .shot img{animation-duration:18s!important}
-.pz-dr .ph{animation-duration:20s!important}
 }
 @media (min-width:700px){.pz .tile{flex-basis:96px}.pz .tile b{font-size:52px}}
 
@@ -131,10 +100,9 @@ html[data-page=pz-draw] .pg-title,html[data-page=pz-draw] .pg-back{color:#f3eef0
 .pz .dl .row span:last-child{flex:1;text-align:left;font-size:16px;line-height:1.45}
 .pz-gh{--lab:rgba(214,178,118,.7)}.pz-gh .dl .row span:last-child{color:#f6ead2}
 .pz-set{--lab:rgba(110,20,38,.6)}.pz-set .dl .row span:last-child{color:#2b1418}
-.pz-dr{--lab:rgba(232,180,192,.75)}.pz-dr .dl .row span:last-child{color:#f3eef0}
 /* страницы баннеров — во весь экран, без нижнего меню */
-html[data-page=pz-golden] #bottomTabBar,html[data-page=pz-set] #bottomTabBar,html[data-page=pz-draw] #bottomTabBar,html[data-page=pz-dream] #bottomTabBar{display:none!important}
-html[data-page=pz-golden] .pg-wrap,html[data-page=pz-set] .pg-wrap,html[data-page=pz-draw] .pg-wrap,html[data-page=pz-dream] .pg-wrap{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+html[data-page=pz-golden] #bottomTabBar,html[data-page=pz-set] #bottomTabBar,html[data-page=pz-dream] #bottomTabBar{display:none!important}
+html[data-page=pz-golden] .pg-wrap,html[data-page=pz-set] .pg-wrap,html[data-page=pz-dream] .pg-wrap{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
 
 /* ============ АРМАНДАР ОРЫНДАЛАДЫ — рассветное небо ============ */
 html[data-page=pz-dream],html[data-page=pz-dream] body,html[data-page=pz-dream] .pg-wrap{background:#ebeff5}
@@ -164,4 +132,3 @@ html[data-page=pz-dream] .pg-title,html[data-page=pz-dream] .pg-back{color:#1f2a
 .pz .pz-cta{display:block;padding:16px;border-radius:999px;text-align:center;text-decoration:none;font-size:16px}
 .pz-gh .pz-cta{background:linear-gradient(100deg,#f1d79c,#c9a45c);color:#1a0f05}
 .pz-set .pz-cta{background:#6e1426;color:#fff}
-.pz-dr .pz-cta{background:#e8b4c0;color:#1a0a0e}
