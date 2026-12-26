@@ -13,7 +13,7 @@ if(p[0]==="info"){b.style.textWrap="balance";var H={abulhair:"Ас үй — 00:3
 /* Новогоднее поздравление. 31.12.2026 10:00 – 31.12 23:59 (Уральск): «С наступающим»; 01.01.2027 00:00 – 02.01 23:59: «С Новым годом».
 Одно тёплое поздравление для всех: без имён и без числа заказов. Показывается при каждом заходе, один тёплый текст для всех. Проверка: ?ny=pre / ?ny=new */
 !function(){var A=1798693200000,B=1798743600000,C=1798916400000,kk=document.documentElement.lang==="kk",q=location.search;
-if(/[?&]paint=1/.test(q))return;var m=/[?&]ny=(pre|new)/.exec(q),n=m?(m[1]==="pre"?A+1:B+1):Date.now();if(n<A||n>=C)return;
+if(/[?&]paint=1/.test(q))return;var m=/[?&]ny=(pre|new)/.exec(q),n=m?(m[1]==="pre"?A+1:B+1):Date.now();if(n<(m?A:B)||n>=C)return;/* 31.12 поздравление живёт в окне с часами работы (#nwOv) */
 var ph=n<B?"pre":"new",K="st_ny27_"+ph;
 var T=kk?{pre:"Келе жатқан Жаңа жылыңызбен!",new:"Жаңа жылыңызбен!",
  gen:"Биыл бізбен бірге болғаныңыз үшін шын жүректен рахмет — әр кездесу, жылы сөз және сенім үшін. Бұл біз үшін өте қымбат.",wish:"2027 жыл сізге қуаныш, денсаулық және жақындарыңызбен ортақ дастарқан басындағы жылы кездесулер сыйласын.",sig:"Ыстық ықыласпен, Seven Times командасы",btn:"Рахмет"}
@@ -127,4 +127,23 @@ function go(){var st=document.createElement("style");st.textContent=
  document.body.appendChild(ov);requestAnimationFrame(function(){ov.classList.add("on")});
  function close(){ov.classList.remove("on");setTimeout(function(){ov.remove()},350)}
  ov.querySelector(".sd-b").onclick=close;ov.addEventListener("click",function(e){e.target===ov&&close()})}
+function run(){setTimeout(go,900)}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()}();
+/* 31.12.2026 00:00–23:59 (Уральск): «С наступающим» и часы работы в одном окне, на каждом заходе. Проверка вида: ?nw=1 (день) / ?nw=2 (после 22:00) / ?nw=3 (после 23:00) */
+!function(){var A=1798657200000,D=1798736400000,E=1798740000000,Z=1798743600000,kk=document.documentElement.lang==="kk",q=location.search;if(/[?&](paint=1|add=|repeat=)/.test(q))return;
+var m=/[?&]nw=([123])/.exec(q),n=Date.now();if(!m&&(n<A||n>=Z))return;var ph=m?+m[1]:n<D?1:n<E?2:3;
+var T=kk?{d:"31 желтоқсан",h:"Келе жатқан Жаңа жылыңызбен!",s:"Бүгінгі жұмыс уақыты",r:[["Абулхаир Хана 177","04:00-ге дейін"],["Самал 70/3",ph>2?"жабық":"23:00-ге дейін"],["Скоробогатова 65/1",ph>2?"жабық":"23:00-ге дейін"],["Жеткізу",ph>1?"жабық":"22:00-ге дейін"]],b:"Түсінікті"}
+ :{d:"31 декабря",h:"С наступающим Новым годом!",s:"Сегодня работаем так",r:[["Абулхаир Хана 177","до 04:00"],["Самал 70/3",ph>2?"закрыто":"до 23:00"],["Скоробогатова 65/1",ph>2?"закрыто":"до 23:00"],["Доставка",ph>1?"закрыта":"до 22:00"]],b:"Понятно"};
+function go(){var st=document.createElement("style");st.textContent=
+ ".nw-ov{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,4,6,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}.nw-ov.on{opacity:1}"+
+ ".nw-c{width:100%;max-width:350px;box-sizing:border-box;border-radius:26px;padding:34px 24px 22px;text-align:center;color:#fff;background:radial-gradient(120% 80% at 50% 0%,#7a1530 0%,#4a0a1a 55%,#2a0510 100%);box-shadow:0 24px 70px rgba(0,0,0,.45);transform:translateY(12px) scale(.98);transition:transform .45s cubic-bezier(.16,1,.3,1)}.nw-ov.on .nw-c{transform:none}"+
+ ".nw-d{font-size:14px;color:#ecc88a}.nw-h{margin-top:12px;font-size:30px;line-height:1.16;font-weight:300;letter-spacing:-.025em;text-wrap:balance}.nw-s{margin-top:14px;font-size:14px;color:rgba(255,255,255,.72)}"+
+ ".nw-r{margin-top:16px;border-top:1px solid rgba(255,255,255,.14)}.nw-r div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.14);font-size:15px;white-space:nowrap}.nw-r span:first-child{color:rgba(255,255,255,.78)}.nw-r .off{color:rgba(255,255,255,.55)}"+
+ ".nw-b{width:100%;margin-top:22px;padding:15px 0;border:0;border-radius:999px;background:#fff;color:#4a0a1a;font-family:inherit;font-size:16px;line-height:1;font-weight:400;cursor:pointer}"+
+ "@media (max-width:350px){.nw-ov{padding:12px}.nw-c{padding:28px 16px 16px}.nw-h{font-size:27px}.nw-r div{font-size:14px;gap:8px}}"+
+ "@media (prefers-reduced-motion:no-preference){.nw-ov{transition-duration:.35s!important}.nw-c{transition-duration:.45s!important}}";document.head.appendChild(st);
+ var ov=document.createElement("div");ov.className="nw-ov";ov.id="nwOv";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label",T.d+". "+T.s);
+ ov.innerHTML='<div class="nw-c"><div class="nw-d">'+T.d+'</div><div class="nw-h">'+T.h+'</div><div class="nw-s">'+T.s+'</div><div class="nw-r">'+T.r.map(function(x){return"<div><span>"+x[0]+"</span><span"+(/^(закрыт|жабық)/.test(x[1])?' class="off"':"")+">"+x[1]+"</span></div>"}).join("")+'</div><button type="button" class="nw-b">'+T.b+"</button></div>";
+ document.body.appendChild(ov);requestAnimationFrame(function(){ov.classList.add("on")});
+ function close(){ov.classList.remove("on");setTimeout(function(){ov.remove()},350)}
+ ov.querySelector(".nw-b").onclick=close;ov.addEventListener("click",function(e){e.target===ov&&close()})}
 function run(){setTimeout(go,900)}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()}();
