@@ -107,18 +107,9 @@ nav .nav-icon-btn svg{width:19px;height:19px}
 .dkh-down:after{content:"";position:absolute;left:50%;top:9px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:rgba(0,0,0,.4);animation:dkWheel 2s ease-in-out infinite!important}
 
 /* ---------- «Сейчас у нас»: три карточки в ряд (картинка сверху, подпись под ней), появляются по очереди ---------- */
-#dkNow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:var(--dk-max);margin:8px auto 0;padding:0 var(--dk-pad) 48px;align-items:start}
-#dkNow #promoCarousel{grid-column:span 2;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:0!important;padding:0!important;max-width:none;overflow:visible!important;scroll-snap-type:none!important}
-#dkNow:has(#promoCarousel>.single){grid-template-columns:repeat(2,minmax(0,1fr))}#dkNow:has(#promoCarousel>.single) #promoCarousel{grid-column:span 1;grid-template-columns:minmax(0,1fr)}#dkNow:has(#promoCarousel>.single) #ctxCard,#dkNow:has(#promoCarousel>.single) .promo-card-ring{aspect-ratio:2/1}
-#dkNow #ctxCard{position:relative!important;top:auto!important;z-index:1!important;display:block!important;margin:0!important;height:auto!important;min-height:0!important;aspect-ratio:16/10;border-radius:20px!important;overflow:visible!important;box-shadow:none!important;background:#1b2440;text-decoration:none;transition:transform .6s var(--dk-ease)!important}
-#dkNow #ctxCard canvas{width:100%!important;height:100%!important;border-radius:20px;transition:box-shadow .6s ease!important}
-#dkNow #ctxCard:after{content:"";position:absolute;left:0;right:0;bottom:0;height:70%;border-radius:0 0 20px 20px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.62));z-index:1;pointer-events:none}
-#dkNow #ctxCard .ctx-in{position:absolute!important;top:auto!important;bottom:0;left:0;right:0;z-index:2;height:auto!important;min-height:0!important;padding:22px 24px!important;display:block!important;text-align:left}
-#dkNow #ctxCard .ctx-tx{display:block!important}
-#dkNow #ctxCard .ctx-tx:after{display:none!important;content:none!important}
-#dkNow #ctxCard .ctx-tx b{display:block;color:#fff!important;font-size:1.05rem!important;font-weight:500!important;text-transform:uppercase;letter-spacing:.01em!important;line-height:1.3!important;text-shadow:none!important}
-#dkNow #ctxCard .ctx-tx p{color:rgba(255,255,255,.82)!important;font-size:.95rem!important;line-height:1.45!important;margin:6px 0 0!important;max-width:none!important;opacity:1!important;text-shadow:none!important}
-#dkNow #ctxCard .ctx-ar{display:none!important}
+#dkNow{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;max-width:var(--dk-max);margin:8px auto 0;padding:0 var(--dk-pad) 48px;align-items:start}
+#dkNow #promoCarousel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:0!important;padding:0!important;max-width:none;overflow:visible!important;scroll-snap-type:none!important}
+#dkNow:has(#promoCarousel>.single) #promoCarousel{grid-template-columns:minmax(0,1fr)}#dkNow:has(#promoCarousel>.single) .promo-card-ring{aspect-ratio:4/1}
 #dkNow .promo-card-ring{height:auto!important;aspect-ratio:16/10;max-width:none!important;width:auto!important;border-radius:20px!important;padding:0!important;background:none!important;overflow:visible!important;clip-path:none!important;box-shadow:none!important;animation:none!important;cursor:pointer;transition:transform .6s var(--dk-ease)!important}
 #dkNow .promo-card-ring:before,#dkNow .promo-card-ring:after{display:none!important}
 #dkNow .promo-card{height:100%!important;border-radius:20px!important;overflow:visible!important;box-shadow:none!important;background-size:cover!important;transform:none!important;transition:box-shadow .6s ease!important}
@@ -128,17 +119,16 @@ nav .nav-icon-btn svg{width:19px;height:19px}
 #dkNow .promo-card-label{display:flex!important;flex-direction:column;align-items:flex-start!important;color:#fff!important;text-align:left!important}
 #dkNow .promo-card-label-title{order:1;font-size:1.05rem!important;font-weight:500!important;text-transform:uppercase;letter-spacing:.01em!important;line-height:1.3!important;color:#fff!important}
 #dkNow .promo-card-label-eyebrow{order:2;font-size:.95rem!important;color:rgba(255,255,255,.82)!important;opacity:1!important;letter-spacing:0!important;margin:6px 0 0!important}
-#dkNow #ctxCard:hover,#dkNow .promo-card-ring:hover{transform:translateY(-6px)}
-#dkNow #ctxCard:hover canvas,#dkNow .promo-card-ring:hover .promo-card{box-shadow:0 30px 60px -28px rgba(20,10,30,.45)}
+#dkNow .promo-card-ring:hover{transform:translateY(-6px)}
+#dkNow .promo-card-ring:hover .promo-card{box-shadow:0 30px 60px -28px rgba(20,10,30,.45)}
 /* появление по очереди */
 .dk-tile{opacity:0;transform:translateY(56px)}
 .dk-tile.dk-in{opacity:1;transform:none;transition:opacity 1s ease var(--tdl,0s),transform 1.3s cubic-bezier(.16,1,.3,1) var(--tdl,0s)!important}
-#dkNow #ctxCard.dk-tile{--tdl:0s}
 #dkNow .promo-card-ring.dk-tile:nth-child(1){--tdl:.16s}
 #dkNow .promo-card-ring.dk-tile:nth-child(2){--tdl:.32s}
 #dkNow .promo-card-ring.dk-tile:nth-child(3){--tdl:.48s}
-#dkNow .dk-tile .ctx-in,#dkNow .dk-tile .promo-card-bottom-row{opacity:0;transform:translateY(12px)}
-#dkNow .dk-tile.dk-in .ctx-in,#dkNow .dk-tile.dk-in .promo-card-bottom-row{opacity:1;transform:none;transition:opacity .9s ease calc(var(--tdl,0s) + .35s),transform 1s cubic-bezier(.16,1,.3,1) calc(var(--tdl,0s) + .35s)!important}
+#dkNow .dk-tile .promo-card-bottom-row{opacity:0;transform:translateY(12px)}
+#dkNow .dk-tile.dk-in .promo-card-bottom-row{opacity:1;transform:none;transition:opacity .9s ease calc(var(--tdl,0s) + .35s),transform 1s cubic-bezier(.16,1,.3,1) calc(var(--tdl,0s) + .35s)!important}
 #dkNow .dk-tile.dk-in:hover{transform:translateY(-6px);transition:transform .6s var(--dk-ease)!important}
 
 /* ---------- меню: боковая навигация + сетка ---------- */
