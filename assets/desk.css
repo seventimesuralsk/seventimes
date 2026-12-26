@@ -109,6 +109,7 @@ nav .nav-icon-btn svg{width:19px;height:19px}
 /* ---------- «Сейчас у нас»: три карточки в ряд (картинка сверху, подпись под ней), появляются по очереди ---------- */
 #dkNow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:var(--dk-max);margin:8px auto 0;padding:0 var(--dk-pad) 48px;align-items:start}
 #dkNow #promoCarousel{grid-column:span 2;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:0!important;padding:0!important;max-width:none;overflow:visible!important;scroll-snap-type:none!important}
+#dkNow:has(#promoCarousel>.single){grid-template-columns:repeat(2,minmax(0,1fr))}#dkNow:has(#promoCarousel>.single) #promoCarousel{grid-column:span 1;grid-template-columns:minmax(0,1fr)}#dkNow:has(#promoCarousel>.single) #ctxCard,#dkNow:has(#promoCarousel>.single) .promo-card-ring{aspect-ratio:2/1}
 #dkNow #ctxCard{position:relative!important;top:auto!important;z-index:1!important;display:block!important;margin:0!important;height:auto!important;min-height:0!important;aspect-ratio:16/10;border-radius:20px!important;overflow:visible!important;box-shadow:none!important;background:#1b2440;text-decoration:none;transition:transform .6s var(--dk-ease)!important}
 #dkNow #ctxCard canvas{width:100%!important;height:100%!important;border-radius:20px;transition:box-shadow .6s ease!important}
 #dkNow #ctxCard:after{content:"";position:absolute;left:0;right:0;bottom:0;height:70%;border-radius:0 0 20px 20px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.62));z-index:1;pointer-events:none}
@@ -305,8 +306,6 @@ body:has(.mov.open) .search-ov,body:has(#profileModalOv.open) .search-ov{display
 #orderMov .ferr{font-size:.8rem!important;min-height:0!important;margin:0 0 6px!important}
 #orderMov .obr-cur{height:52px;border-radius:14px!important;border:1px solid #d2d2d7!important;background:#fff!important;padding:0 16px!important;font-size:.95rem!important}
 #orderMov .olk-ed{font-size:.84rem!important}
-#orderMov #drawJoinRow{border-radius:16px!important;padding:14px 16px!important}
-#orderMov #drawJoinRow label{font-size:.82rem!important}
 #dkOSide .osum{background:transparent!important;padding:0!important;margin:0 0 8px!important;border-radius:0!important}
 #dkOSide .osumrow{font-size:.9rem!important;color:var(--dk-sub)!important;padding:9px 0;margin:0!important;border-bottom:1px solid rgba(0,0,0,.06);gap:16px}
 #dkOSide .osumrow span:last-child{color:var(--dk-ink);white-space:nowrap}
@@ -314,15 +313,13 @@ body:has(.mov.open) .search-ov,body:has(#profileModalOv.open) .search-ov{display
 #dkOSide .obar{position:static!important;margin:14px 0 0!important;padding:0!important;background:none!important;box-shadow:none!important}
 #dkOSide #agreeRow{margin:14px 0 0!important;font-size:.76rem!important;order:9}
 #dkOSide #agreeErr{order:10}
-#dkOSide #drawJoinRow{margin:0 0 16px!important;border-radius:16px!important;padding:14px 16px!important}
-#dkOSide #drawJoinRow label{font-size:.8rem!important}
 #dkOSide .oerr{margin-top:12px}
 #dkOSide .btn-wa{height:58px}
 #confirmMov .mbox{max-width:600px!important}
 #obrMov .mbox{max-width:600px!important}
 #obrMov .obr-list>*{border-radius:18px!important;transition:transform .45s var(--dk-ease),box-shadow .45s ease,border-color .2s ease!important}
 #obrMov .obr-list>*:hover{transform:translateY(-2px);box-shadow:0 18px 40px -22px rgba(0,0,0,.3)}
-#drawMov .mbox,#funMov .mbox{max-width:600px!important}
+#funMov .mbox{max-width:600px!important}
 
 /* ---------- профиль ---------- */
 #profileModalOv{align-items:center!important;justify-content:center!important;background:rgba(18,18,22,.3)!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
@@ -388,19 +385,19 @@ html:not([data-page=menu]) .pg-wrap{padding-bottom:0!important;min-height:calc(1
 .dkt-lang:hover{background:rgba(0,0,0,.05)}
 .dkt-prof{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--dk-ink);transition:background .2s ease!important}
 .dkt-prof:hover{background:rgba(0,0,0,.05)}
-html[data-page=about] .dkt-prof,html[data-page=pz-draw] .dkt-prof,html[data-page=pz-golden] .dkt-prof,html[data-page=pick] .dkt-prof{color:#f5f5f7}
-html[data-page=about] .dkt-prof:hover,html[data-page=pz-draw] .dkt-prof:hover,html[data-page=pz-golden] .dkt-prof:hover,html[data-page=pick] .dkt-prof:hover{background:rgba(255,255,255,.1)}
+html[data-page=about] .dkt-prof,html[data-page=pz-golden] .dkt-prof,html[data-page=pick] .dkt-prof{color:#f5f5f7}
+html[data-page=about] .dkt-prof:hover,html[data-page=pz-golden] .dkt-prof:hover,html[data-page=pick] .dkt-prof:hover{background:rgba(255,255,255,.1)}
 .dkt-cta{height:36px;padding:0 18px;border-radius:999px;background:var(--dk-wine);color:#fff!important;font-size:.8rem;display:flex;align-items:center;text-decoration:none;white-space:nowrap;transition:background .25s ease,transform .45s var(--dk-spring)!important}
 .dkt-cta:hover{background:var(--dk-wine2);transform:translateY(-1px)}
 @media (max-width:1360px){.dkt-nav{gap:24px}}
 @media (max-width:1180px){.dkt-nav a:nth-child(5){display:none}}
 /* тёмные страницы — тёмное стекло */
-html[data-page=about] #dkTop,html[data-page=pz-draw] #dkTop,html[data-page=pz-golden] #dkTop,html[data-page=pick] #dkTop{background:rgba(18,18,20,.72);border-bottom-color:rgba(255,255,255,.08)}
-html[data-page=about] #dkTop .dk-logo,html[data-page=pz-draw] #dkTop .dk-logo,html[data-page=pz-golden] #dkTop .dk-logo,html[data-page=pick] #dkTop .dk-logo,
-html[data-page=about] .dkt-nav a,html[data-page=pz-draw] .dkt-nav a,html[data-page=pz-golden] .dkt-nav a,html[data-page=pick] .dkt-nav a,
-html[data-page=about] .dkt-lang,html[data-page=pz-draw] .dkt-lang,html[data-page=pz-golden] .dkt-lang,html[data-page=pick] .dkt-lang{color:#f5f5f7}
-html[data-page=about] .dkt-lang,html[data-page=pz-draw] .dkt-lang,html[data-page=pz-golden] .dkt-lang,html[data-page=pick] .dkt-lang{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-html[data-page=about] .dk-logo i,html[data-page=pz-draw] .dk-logo i,html[data-page=pz-golden] .dk-logo i,html[data-page=pick] .dk-logo i{background:#ff6b8a}
+html[data-page=about] #dkTop,html[data-page=pz-golden] #dkTop,html[data-page=pick] #dkTop{background:rgba(18,18,20,.72);border-bottom-color:rgba(255,255,255,.08)}
+html[data-page=about] #dkTop .dk-logo,html[data-page=pz-golden] #dkTop .dk-logo,html[data-page=pick] #dkTop .dk-logo,
+html[data-page=about] .dkt-nav a,html[data-page=pz-golden] .dkt-nav a,html[data-page=pick] .dkt-nav a,
+html[data-page=about] .dkt-lang,html[data-page=pz-golden] .dkt-lang,html[data-page=pick] .dkt-lang{color:#f5f5f7}
+html[data-page=about] .dkt-lang,html[data-page=pz-golden] .dkt-lang,html[data-page=pick] .dkt-lang{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+html[data-page=about] .dk-logo i,html[data-page=pz-golden] .dk-logo i,html[data-page=pick] .dk-logo i{background:#ff6b8a}
 
 /* общий первый экран страниц */
 .dkp-hero{display:block}
@@ -639,11 +636,8 @@ html[data-page=about] .ap-scale-in{max-width:min(1200px,90vw)!important}
 html[data-page=about] .ap-cap{font-size:clamp(1.6rem,2.4vw,2.4rem)!important;letter-spacing:-.03em}
 html[data-page=about] .ap-w{font-size:clamp(2.6rem,5vw,5.2rem)!important;letter-spacing:-.045em!important}
 
-/* ---------------- ПРОЕКТЫ И ПРОМО (Армандар, iPhone, сет, Golden Hours, подборка) ---------------- */
+/* ---------------- ПРОЕКТЫ И ПРОМО (Армандар, сет, Golden Hours, подборка) ---------------- */
 html[data-page^=pz] .pz .pz-in{max-width:1080px!important;padding:0 var(--dk-pad)!important}
-html[data-page=pz-draw] .pz-dr .hero{height:min(82vh,860px)!important;max-height:none!important}
-html[data-page=pz-draw] .pz-dr .ph{background-size:auto 112%!important;background-position:82% 40%!important}
-html[data-page=pz-draw] .pz-dr .ht{bottom:72px!important}
 html[data-page^=pz] .pz h1{font-size:clamp(3.6rem,7vw,7rem)!important;letter-spacing:-.05em!important;line-height:1.02!important}
 html[data-page^=pz] .pz .eb{font-size:.95rem!important}
 html[data-page^=pz] .pz .sub{font-size:1.35rem!important;line-height:1.5!important}

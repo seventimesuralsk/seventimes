@@ -11,13 +11,11 @@ function at(ds,min){var p=ds.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2],0,mi
 var L=kk?{d:"күн",h:"сағ",m:"мин",s:"сек",
   up:"Жақында",live:"Дәл қазір жүріп жатыр",next:"Жалғасы — 14:00-ден",done:"Аяқталды",
   until18:"18:00-ге дейін",dDone:"өтті",dLive:"қазір",dNext:"алда",
-  setLive:"Бүгін 18:00-ге дейін",setLater:"Бүгін 11:00-ден",setTom:"Ертең 11:00-ден",setDone:"Аяқталды",
-  drOpen:"Чек қабылдау ашық",drClosed:"Чек қабылдау аяқталды",drDone:"Қорытынды шығарылды"}
+  setLive:"Бүгін 18:00-ге дейін",setLater:"Бүгін 11:00-ден",setTom:"Ертең 11:00-ден",setDone:"Аяқталды"}
  :{d:"дн",h:"ч",m:"мин",s:"сек",
   up:"Скоро",live:"Идёт сейчас",next:"Продолжение — с 14:00",done:"Завершено",
   until18:"До 18:00",dDone:"прошёл",dLive:"сейчас",dNext:"впереди",
-  setLive:"Сегодня до 18:00",setLater:"Сегодня с 11:00",setTom:"Завтра с 11:00",setDone:"Завершено",
-  drOpen:"Приём чеков открыт",drClosed:"Приём чеков завершён",drDone:"Итоги подведены"};
+  setLive:"Сегодня до 18:00",setLater:"Сегодня с 11:00",setTom:"Завтра с 11:00",setDone:"Завершено"};
 /* плитки */
 var tw=root.querySelector(".tiles"),T=[];
 if(tw){[L.d,L.h,L.m,L.s].forEach(function(lab){var t=document.createElement("div");t.className="tile";t.innerHTML="<b>00</b><i>"+lab+"</i>";tw.appendChild(t);T.push(t.firstChild)})}
@@ -40,10 +38,7 @@ var SET0=at("2026-11-14",660),SET1=at("2026-11-22",1080),line=root.querySelector
 function setTick(n){if(n>=SET1){setChip(L.setDone,0);hideTiles(1);line&&(line.style.width="100%");return}
  var u=new Date(n+18e6),m=u.getUTCHours()*60+u.getUTCMinutes();setChip(n<SET0?L.up:(m>=660&&m<1080?L.setLive:(m<660?L.setLater:L.setTom)),n>=SET0&&m>=660&&m<1080);
  setTiles(SET1-n);line&&(line.style.width=Math.max(0,Math.min(100,(n-SET0)/(SET1-SET0)*100)).toFixed(2)+"%")}
-/* Розыгрыш: чеки 1 ноября – 25 декабря, эфир 26 декабря */
-var DR0=at("2026-11-01",0),DR1=at("2026-12-26",0),DR2=at("2026-12-27",0);
-function drTick(n){if(n<DR0){setChip(L.up,0);setTiles(DR0-n)}else if(n<DR1){setChip(L.drOpen,1);setTiles(DR1-n)}else{setChip(n<DR2?L.drClosed:L.drDone,0);hideTiles(1);cap&&(cap.textContent=cap.getAttribute("data-end"))}}
-function tick(){var n=now();if(kind==="gh")ghTick(n);else if(kind==="set")setTick(n);else if(kind==="draw")drTick(n)}
+function tick(){var n=now();if(kind==="gh")ghTick(n);else if(kind==="set")setTick(n);}
 tick();setInterval(tick,1e3);
 /* появление блоков */
 var rv=[].slice.call(root.querySelectorAll(".rv:not(.day)"));

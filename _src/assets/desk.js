@@ -158,14 +158,14 @@ function thumbs(){
   var d=document.createElement("div");d.className="dk-th";d.hidden=true;var i=document.createElement("img");i.src=src;i.alt="";i.decoding="async";d.appendChild(i);r.insertBefore(d,r.firstChild)})}
 
 /* оформление: форма слева, заказ и кнопка справа */
-var OW=["drawJoinRow","agreeRow","agreeErr","osum","oerr"];
+var OW=["agreeRow","agreeErr","osum","oerr"];
 function wrapOrder(){
  var mb=$("#orderMov .mbody");if(!mb||$("#dkOSide"))return;
  var side=document.createElement("div");side.id="dkOSide";
  var h=document.createElement("div");h.className="dko-h";h.hidden=true;h.textContent=T.order;side.appendChild(h);
  var E={};OW.forEach(function(id){var e=document.getElementById(id);if(e&&e.parentNode===mb)E[id]=e});
  var ob=null;Array.prototype.forEach.call(mb.children,function(c){if(c.classList.contains("obar"))ob=c});
- ["osum","drawJoinRow","oerr"].forEach(function(id){E[id]&&side.appendChild(E[id])});
+ ["osum","oerr"].forEach(function(id){E[id]&&side.appendChild(E[id])});
  ob&&side.appendChild(ob);
  ["agreeRow","agreeErr"].forEach(function(id){E[id]&&side.appendChild(E[id])});
  mb.appendChild(side)}
@@ -183,7 +183,7 @@ function esc(e){
  if(e.key!=="Escape")return;
  var p=$("#profileModalOv");if(p&&(p.classList.contains("open")||(p.style.display&&p.style.display!=="none"))){try{closeMov("profileModalOv")}catch(x){}return}
  var so=$("#searchOv");if(so&&so.classList.contains("open")){try{closeSearchOv()}catch(x){}return}
- var L=[["confirmMov",0],["orderMov",function(){closeOrder()}],["obrMov",function(){closeMov("obrMov")}],["drawMov",function(){closeMov("drawMov")}],["funMov",function(){closeMov("funMov")}],["detailMov",function(){closeDetail()}],["cartMov",function(){closeCart()}],["sheetOv",function(){closeSheet()}]];
+ var L=[["confirmMov",0],["orderMov",function(){closeOrder()}],["obrMov",function(){closeMov("obrMov")}],["funMov",function(){closeMov("funMov")}],["detailMov",function(){closeDetail()}],["cartMov",function(){closeCart()}],["sheetOv",function(){closeSheet()}]];
  for(var i=0;i<L.length;i++){var m=document.getElementById(L[i][0]);if(m&&m.classList.contains("open")){if(L[i][1])try{L[i][1]()}catch(x){}return}}}
 
 /* появление блоков при прокрутке */
@@ -197,7 +197,7 @@ function reveal(){
    if(Date.now()-t0<6000||e.getBoundingClientRect().top>innerHeight*.92){e.classList.add("dk-tile");io.observe(e)}})};
  scan();var sh=$("#appShell"),pc=$("#promoCarousel");
  sh&&new MutationObserver(scan).observe(sh,{childList:true});pc&&new MutationObserver(scan).observe(pc,{childList:true})}
-/* «Холодильник пустой?», iPhone и «Армандар» — одним рядом из трёх карточек: плашку и промо кладём в общий ряд.
+/* «Холодильник пустой?» и промо («Армандар» и др.) — одним рядом: плашку и промо кладём в общий ряд.
    Скрипты главной пересоздают их на месте (replaceWith/innerHTML) — ряд сохраняется; если плашка вставлена заново рядом — возвращаем */
 function nowRow(){
  var pc=$("#promoCarousel");if(!pc)return;var w=$("#dkNow");
