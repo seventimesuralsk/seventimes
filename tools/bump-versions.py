@@ -2,6 +2,17 @@
 # python3 tools/bump-versions.py
 import re,hashlib,glob,os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
+# Главная (RU, KK): core.css лежит прямо в странице — первый экран рисуется без ожидания второго файла;
+# картинка первого баннера берётся из кадра и грузится сразу. Править стили — только в assets/core.css.
+css=re.sub(r"/\*[\s\S]*?\*/","",open("assets/core.css",encoding="utf8").read())
+css=re.sub(r"\s*\n\s*","\n",css).strip()
+assert "</style" not in css and "url(" not in css.replace("url(data:","").replace('url("data:',""),"в core.css появился путь к файлу — для kk/ его надо чинить"
+for f in ("index.html","kk/index.html"):
+    s=open(f,encoding="utf8").read()
+    s2,n=re.subn(r'<style id="coreCss">[\s\S]*?</style>',lambda m:'<style id="coreCss">'+css+"</style>",s);assert n==1,f
+    m=re.search(r'promo-card"[^>]*?background-image: url\(&quot;([^&]+)&quot;',s2)
+    if m: s2=re.sub(r'(id="promoPre" href=")[^"]*',lambda k:k.group(1)+m.group(1),s2)
+    if s2!=s: open(f,"w",encoding="utf8").write(s2)
 files=[f for f in glob.glob("**/*.html",recursive=True) if not f.startswith("_src")]+["sw.js"]
 for f in files:
     s=open(f,encoding="utf8").read();kk=f.startswith("kk/")
