@@ -7,20 +7,28 @@
 //    просто добавляются в него по мере просмотра, старые остаются лежать вечно
 //    (пока сам браузер гостя не решит почистить место на диске).
 
-const APP_CACHE = "seventimes-app-92e72c9b";
+const APP_CACHE = "seventimes-app-9e57c2db";
 const IMAGE_CACHE = "seventimes-images"; // без номера версии — стабильное имя навсегда
 
 const APP_SHELL = [
   "./",
   "assets/core.css?v=e352670f",
-  "assets/core.js?v=215d14c2",
+  "assets/core.js?v=f76b4e3f",
   "assets/menu.js?v=162a1707"
 ];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(APP_CACHE).then(function (cache) {
-      return cache.addAll(APP_SHELL).catch(function () {});
+      return cache.addAll(APP_SHELL).catch(function () {}).then(function () {
+        // и та страница, которую гость открыл прямо сейчас (например, казахское меню) — следующий заход мгновенный
+        return self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      }).then(function (list) {
+        return Promise.all(list.map(function (c) {
+          var u = c.url.split("#")[0].split("?")[0];
+          return u === self.registration.scope ? null : cache.add(u).catch(function () {});
+        }));
+      }).catch(function () {});
     })
   );
   self.skipWaiting();
@@ -73,7 +81,9 @@ self.addEventListener("fetch", function (event) {
         return u === root || u === root + "index.html" ? caches.match("./", { cacheName: APP_CACHE }) : null;
       });
     };
-    event.respondWith(new Promise(function (resolve) {
+    // копия моложе двух суток — показываем сразу, не дожидаясь сети: свежая страница уже качается рядом,
+    // а о новой сборке открытая страница узнаёт из version.json и обновляется сама
+    var race = function () { return new Promise(function (resolve) {
       var done = false;
       var finish = function (res) { if (!done && res) { done = true; resolve(res); } };
       var timer = setTimeout(function () {
@@ -89,7 +99,11 @@ self.addEventListener("fetch", function (event) {
           else network.then(finish, function () { finish(Response.error()); });
         });
       });
-    }));
+    }); };
+    event.respondWith(fromCache().then(function (cached) {
+      var d = cached && Date.parse(cached.headers.get("date") || "");
+      return d && Date.now() - d < 1728e5 ? cached : race();
+    }).catch(race));
     return;
   }
 
