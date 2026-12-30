@@ -150,7 +150,7 @@ function _cartUp(){var t=document.getElementById("cartTotal");if(!t)return;var r
  var ar=document.createElement("span");ar.className="ctx-ar";ar.setAttribute("aria-hidden","true");ar.innerHTML=ARW;e.appendChild(tx);e.appendChild(ar);e.setAttribute("aria-label",S.txt+". "+mn.textContent);
  var cdl=document.getElementById("cartDel");cdl&&(cdl.style.display=S.st==="fl"?"none":"");e.onclick=function(){try{logGuestEvent("Корзина: нажал подборку",S.txt+" | "+P.anchor+" | "+names+" | "+who())}catch(x){}};
  if(!upSeen){upSeen=1;try{logGuestEvent("Корзина: подборка показана",S.txt+" | "+P.anchor+" | "+names)}catch(x){}}}
-var _rcU=renderCart;renderCart=function(){var r=_rcU.apply(this,arguments);try{_cartUp()}catch(x){}return r};
+/* Подборка «Рекомендуем» в корзине убрана 30.12.2026: на её месте промокод (_cartUp больше не вызывается) */
 /* Заказ с подборкой из корзины — в «События гостей» */
 var _soh=saveOrderToHistory;saveOrderToHistory=function(o){try{var ad=JSON.parse(localStorage.getItem("st_ctx_add")||"{}"),tot=cartTotal(),tail=" | чек "+tot+" ₸ | №"+(o&&o.orderNum||"")+" | "+who();Array.isArray(ad)&&(ad={});
  var by=function(v){var I=cart.filter(function(c){return ad[bid(c.id)]===v}),s=I.reduce(function(a,c){return a+c.price*c.qty},0);return{I:I,s:s,txt:"из подборки "+s+" ₸"+(I.length?" ("+I.map(function(c){return c.name+" ×"+c.qty}).join(", ")+")":"")}},k=by("корзина");
@@ -739,26 +739,21 @@ addEventListener("keydown",k,true);addEventListener("keyup",k,true);
 document.addEventListener("copy",function(e){var t=e.target;if(t&&t.closest&&t.closest("input,textarea,[contenteditable]"))return;e.preventDefault()});}();
 
 /* Промокоды на свою доставку: подарок к заказу, сумма не меняется. Только доставка с Самала и Абулхаир Хана,
-   01.01–31.01.2027 (Уральск). Блюда ищем по названию: ID в таблице сдвигаются при вставке строк. Ссылка для сторис: /?code=SET */
+   сроки у каждого кода свои. Блюда ищем по названию: ID в таблице сдвигаются при вставке строк. Ссылка для сторис: /?code=SET */
 !function(){if(PAGE!=="menu"||typeof renderCart!="function")return;
 var KK=/^kk/i.test(document.documentElement.lang||"")||location.pathname.indexOf("/kk/")>=0,L=function(r,k){return KK?k:r};
-var A=17987436e5,Z=1801422e6,BR={samal:1,abulhair:1},KEY="st_code";
-var R10=function(x){return /10 ?шт/i.test(x.name)&&!/^Ролл /i.test(x.name)&&x.price>=2000};
-var C={
-"СЕТ":{f:function(x){return /^Сет .*32 ?шт/i.test(x.name)},n:1,g:"Чикен Темпура 10шт",gk:"Чикен Темпура 10 дана",w:L("сет 32 шт","32 даналық сет")},
-"КОМБО":{f:function(x){return /^Комбо \d/i.test(x.name)},n:1,g:"Куриные крылышки 6шт",gk:"Тауық қанатшалары 6 дана",w:L("любое комбо","кез келген комбо")},
-"РОЛЛЫ":{f:R10,n:4,g:"Ролл Лосось 10шт",gk:"Лосось ролы 10 дана",w:L("4 ролла по 10 шт","10 даналық 4 ролл")},
-"ПИЦЦА":{f:function(x){return /^Пицца /i.test(x.name)},n:2,g:"Кола 1л",gk:"Кола 1 л",w:L("2 пиццы","2 пицца")},
-"НОЧЬ":{sum:6000,night:1,only:"abulhair",g:"Наггетсы 9шт",gk:"Наггетс 9 дана",w:L("блюда на 6 000 ₸","6 000 ₸-ге тағам")}};
-var AL={SET:"СЕТ",CET:"СЕТ",KOMBO:"КОМБО",COMBO:"КОМБО","KOМБО":"КОМБО",ROLL:"РОЛЛЫ",ROLLS:"РОЛЛЫ",ROLLY:"РОЛЛЫ","РОЛЛ":"РОЛЛЫ","РОЛЛДАР":"РОЛЛЫ",PIZZA:"ПИЦЦА",PIZZ:"ПИЦЦА",NIGHT:"НОЧЬ",NOCH:"НОЧЬ","ТҮН":"НОЧЬ",TUN:"НОЧЬ"};
+var BR={samal:1,abulhair:1},KEY="st_code";
+/* Кодов пока нет: поле видно, любой код отвечает «Такого кода нет». Новый код (a и z — начало и конец):
+"СЕТ":{a:..,z:..,f:function(x){return /^Сет .*32 ?шт/i.test(x.name)},n:1,g:"Чикен Темпура 10шт",gk:"Чикен Темпура 10 дана",w:L("сет 32 шт","32 даналық сет")} */
+var C={};
+var AL={}; /* другие написания: {SET:"СЕТ"} */
 function norm(v){v=String(v||"").toUpperCase().replace(/[^A-ZА-ЯЁӘІҢҒҮҰҚӨҺ]/g,"");return C.hasOwnProperty(v)?v:AL.hasOwnProperty(v)?AL[v]:""}
 function get(){try{return norm(localStorage.getItem(KEY))}catch(e){return""}}
 function put(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}
-function live(){var n=Date.now();return n>=A&&n<Z}
 function night(){var m=new Date(Date.now()+18e6),h=m.getUTCHours();return h>=22||h<1}
 /* состояние кода: ok — подарок положен; иначе why — что мешает */
 function state(order){var k=get();if(!k)return null;var c=C[k],s={k:k,g:c.g,gn:L(c.g,c.gk)};
-if(!live()){s.why=Date.now()<A?L("Код заработает 1 января","Код 1 қаңтардан бастап жұмыс істейді"):L("Код больше не действует","Кодтың мерзімі өтті");return s}
+if(Date.now()<c.a||Date.now()>=c.z){s.why=Date.now()<c.a?L("Код ещё не начал действовать","Код әлі іске қосылған жоқ"):L("Код больше не действует","Кодтың мерзімі өтті");return s}
 if(order&&oType!=="delivery"){s.why=L("Подарок едет только с доставкой","Сыйлық тек жеткізумен беріледі");return s}
 if(_oBranch&&(!BR[_oBranch]||c.only&&c.only!==_oBranch)){s.why=c.only?L("Код работает при доставке с Абулхаир Хана 177","Код Абулхаир Хана 177 филиалынан жеткізгенде жұмыс істейді"):L("Код работает при доставке с Самала 70/3 и Абулхаир Хана 177","Код Самал 70/3 және Абулхаир Хана 177 филиалдарынан жеткізгенде жұмыс істейді");return s}
 if(order&&!_oBranch){s.why=L("Выберите филиал","Филиалды таңдаңыз");return s}
@@ -767,7 +762,7 @@ if(c.sum?cartTotal()<c.sum:cart.reduce(function(a,x){return a+(x.price>0&&c.f(x)
 s.ok=1;return s}
 function css(){if(document.getElementById("pcCss"))return;var e=document.createElement("style");e.id="pcCss";
 e.textContent=".pcd{margin:0 0 12px}.pcd form{display:flex;gap:8px;margin:0}.pcd input{flex:1;min-width:0;height:44px;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:12px;padding:0 14px;font:400 16px -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:#1d1d1f;background:#fff;text-transform:uppercase;outline:0;-webkit-appearance:none}.pcd input::placeholder{text-transform:none;color:#86868b}.pcd input:focus{border-color:#1d1d1f}.pcd button{height:44px;border:0;border-radius:12px;padding:0 16px;background:#f0f0f2;color:#1d1d1f;font:400 .82rem -apple-system,BlinkMacSystemFont,Inter,sans-serif;cursor:pointer}.pcd .pcr{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f5f5f7;border-radius:12px;padding:10px 4px 10px 14px}.pcd .pcr b{display:block;font-weight:400;font-size:.84rem;color:#1d1d1f}.pcd .pcr span{display:block;font-size:.72rem;line-height:1.4;color:#6e6e73;margin-top:2px}.pcd .pcr button{background:none;padding:0 12px;font-size:1.1rem;color:#6e6e73;flex:none}.pcd .pce{font-size:.72rem;color:#b3261e;margin-top:6px}.pcd .pce:empty{display:none}";document.head.appendChild(e)}
-function paint(){var t=document.getElementById("cartTotal"),row=t&&t.closest(".trow"),e=document.getElementById("pcBox");if(!row)return;if(!cart.length||Date.now()>=Z){e&&e.remove();return}
+function paint(){var t=document.getElementById("cartTotal"),row=t&&t.closest(".trow"),e=document.getElementById("pcBox");if(!row)return;if(!cart.length){e&&e.remove();return}
 css();if(!e){e=document.createElement("div");e.id="pcBox";e.className="pcd";var d=document.getElementById("cartDel");row.parentNode.insertBefore(e,d&&d.parentNode===row.parentNode?d:row)}
 var s=state(),sig=s?s.k+"|"+(s.why||"ok"):"in";if(e.getAttribute("data-s")===sig)return;e.setAttribute("data-s",sig);
 if(!s){e.innerHTML='<form><input id="pcIn" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="'+L("Промокод","Промокод")+'" placeholder="'+L("Промокод","Промокод")+'"><button type="submit">'+L("Применить","Қолдану")+'</button></form><div class="pce" role="alert"></div>';
@@ -783,5 +778,5 @@ var om=document.getElementById("orderMov");om&&om.addEventListener("click",funct
 var cs=confirmAndSendOrder;confirmAndSendOrder=function(){var used="";try{if(!_orderSending){var s=state(1);if(s&&s.ok&&_pendingOrderMsg.indexOf("🎁")<0){used=s.k;_pendingOrderMsg=_pendingOrderMsg.replace(/(\nИтого: [^\n]*\n)/,function(m){return m+"🎁 Подарок по коду "+s.k+": "+s.g+"\n"});_pendingStatsDetails=String(_pendingStatsDetails).replace(" | Товары:"," | Промокод:"+s.k+" ("+s.g+") | Товары:")}}}catch(x){}
 var r=cs.apply(this,arguments);if(used){put("");try{logGuestEvent("Заказ с промокодом",used)}catch(x){}}return r};
 /* ссылка из сторис: код уже в корзине */
-try{var q=norm(new URLSearchParams(location.search).get("code"));if(q&&Date.now()<Z){put(q);logGuestEvent("Пришёл по ссылке с промокодом",q);var c=C[q];setTimeout(function(){showToast(L("Код "+q+" в корзине. Добавьте "+c.w,"Код "+q+" себетте. "+c.w+" қосыңыз"))},1500)}}catch(x){}
+try{var q=norm(new URLSearchParams(location.search).get("code"));if(q){put(q);logGuestEvent("Пришёл по ссылке с промокодом",q);var c=C[q];setTimeout(function(){showToast(L("Код "+q+" в корзине. Добавьте "+c.w,"Код "+q+" себетте. "+c.w+" қосыңыз"))},1500)}}catch(x){}
 }();
