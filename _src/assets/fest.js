@@ -98,12 +98,14 @@ function go(){var st=document.createElement("style");st.textContent=
  function close(){ov.classList.remove("on");setTimeout(function(){ov.remove()},350)}
  ov.querySelector(".sd-b").onclick=close;ov.addEventListener("click",function(e){e.target===ov&&close()})}
 function run(){setTimeout(go,900)}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()}();
-/* 30.12 (заранее) – 31.12.2026 23:59 (Уральск): «С наступающим» и часы на 31 декабря и 1 января в одном окне, на каждом заходе. Проверка вида: ?nw=0 (заранее) / ?nw=1 (день 31.12) / ?nw=2 (после 22:00) / ?nw=3 (после 23:00) */
-!function(){var P=1798570800000,A=1798657200000,D=1798736400000,E=1798740000000,Z=1798743600000,kk=document.documentElement.lang==="kk",q=location.search;if(/[?&](paint=1|add=|repeat=)/.test(q))return;
-var m=/[?&]nw=([0-3])/.exec(q),n=Date.now();if(!m&&(n<P||n>=Z))return;var ph=m?+m[1]:n<A?0:n<D?1:n<E?2:3;
-var T=kk?{d:ph?"Бүгін, 31 желтоқсан":"Мерекелік жұмыс уақыты",h:"Келе жатқан Жаңа жылыңызбен!",s:["31","12"],s2:["01","01"],r2:[["Абулхаир Хана 177","13:00-ден бастап"],["Самал, Скоробогатова","әдеттегідей"]],r:[["Абулхаир Хана 177","04:00-ге дейін"],["Самал 70/3",ph>2?"жабық":"23:00-ге дейін"],["Скоробогатова 65/1",ph>2?"жабық":"23:00-ге дейін"],["Жеткізу",ph>1?"жабық":"22:00-ге дейін"]],b:"Түсінікті"}
+/* 30.12 (заранее) – 31.12.2026 23:59 (Уральск): «С наступающим» и часы на 31 декабря и 1 января в одном окне, на каждом заходе. Проверка вида: ?nw=0 (заранее) / ?nw=1 (день 31.12) / ?nw=2 (после 22:00) / ?nw=3 (после 23:00) / ?nw=4 (1 января до 13:00).
+Карточка «График работы» в карусели открывает это же окно через openNyHours(), до 13:00 1 января */
+!function(){var P=1798570800000,A=1798657200000,D=1798736400000,E=1798740000000,Z=1798743600000,kk=document.documentElement.lang==="kk",q=location.search,m=/[?&]nw=([0-4])/.exec(q);
+function phase(){var n=Date.now();return m?+m[1]:n<A?0:n<D?1:n<E?2:n<Z?3:4}
+function text(ph){var T=kk?{d:ph?"Бүгін, 31 желтоқсан":"Мерекелік жұмыс уақыты",h:"Келе жатқан Жаңа жылыңызбен!",s:["31","12"],s2:["01","01"],r2:[["Абулхаир Хана 177","13:00-ден бастап"],["Самал, Скоробогатова","әдеттегідей"]],r:[["Абулхаир Хана 177","04:00-ге дейін"],["Самал 70/3",ph>2?"жабық":"23:00-ге дейін"],["Скоробогатова 65/1",ph>2?"жабық":"23:00-ге дейін"],["Жеткізу",ph>1?"жабық":"22:00-ге дейін"]],b:"Түсінікті"}
  :{d:ph?"Сегодня, 31 декабря":"График на праздники",h:"С наступающим Новым годом!",s:["31","12"],s2:["01","01"],r2:[["Абулхаир Хана 177","с 13:00"],["Самал и Скоробогатова","как обычно"]],r:[["Абулхаир Хана 177","до 04:00"],["Самал 70/3",ph>2?"закрыто":"до 23:00"],["Скоробогатова 65/1",ph>2?"закрыто":"до 23:00"],["Доставка",ph>1?"закрыта":"до 22:00"]],b:"Понятно"};
-function go(){var st=document.createElement("style");st.textContent=
+if(ph===4){T.d=kk?"Бүгін, 1 қаңтар":"Сегодня, 1 января";T.h=kk?"Жаңа жылыңызбен!":"С Новым годом!";T.r=null;if(Date.now()<Z+144e5)T.r2.unshift(kk?["Абулхаир Хана, түнде","04:00-ге дейін"]:["Абулхаир Хана, ночью","до 04:00"])}return T}
+function go(){if(document.getElementById("nwOv"))return;var T=text(phase()),st=document.createElement("style");st.id="nwCss";if(!document.getElementById("nwCss"))st.textContent=
  ".nw-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,4,6,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}.nw-ov.on{opacity:1}"+
  ".nw-c{width:100%;max-width:350px;max-height:100%;overflow-y:auto;box-sizing:border-box;border-radius:26px;padding:28px 24px 22px;text-align:center;color:#fff;background:radial-gradient(120% 80% at 50% 0%,#7a1530 0%,#4a0a1a 55%,#2a0510 100%);box-shadow:0 24px 70px rgba(0,0,0,.45);transform:translateY(12px) scale(.98);transition:transform .45s cubic-bezier(.16,1,.3,1)}.nw-ov.on .nw-c{transform:none}"+
  ".nw-d{font-size:14px;color:#ecc88a}.nw-h{margin-top:7px;font-size:18px;line-height:1.25;font-weight:300;letter-spacing:-.015em;text-wrap:balance}.nw-s{margin-top:22px;font-size:62px;line-height:.86;font-weight:300;letter-spacing:-.045em;color:#fff}.nw-s i{display:inline-block;overflow:hidden;font-size:0;width:12px;height:12px;margin:0 7px 0 9px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff3d6 0%,#ecc88a 38%,#a86a1c 100%)}"+
@@ -114,8 +116,9 @@ function go(){var st=document.createElement("style");st.textContent=
  var ov=document.createElement("div");ov.className="nw-ov";ov.id="nwOv";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label",T.h+" "+T.d);
  function day(a){return'<div class="nw-s">'+a[0]+"<i>.</i>"+a[1]+"</div>"}
  function rows(r){return'<div class="nw-r">'+r.map(function(x){return"<div><span>"+x[0]+"</span><span"+(/^(закрыт|жабық)/.test(x[1])?' class="off"':"")+">"+x[1]+"</span></div>"}).join("")+"</div>"}
- ov.innerHTML='<div class="nw-c"><div class="nw-d">'+T.d+'</div><div class="nw-h">'+T.h+'</div>'+day(T.s)+rows(T.r)+day(T.s2)+rows(T.r2)+'<button type="button" class="nw-b">'+T.b+"</button></div>";
+ ov.innerHTML='<div class="nw-c"><div class="nw-d">'+T.d+'</div><div class="nw-h">'+T.h+'</div>'+(T.r?day(T.s)+rows(T.r):"")+day(T.s2)+rows(T.r2)+'<button type="button" class="nw-b">'+T.b+"</button></div>";
  document.body.appendChild(ov);requestAnimationFrame(function(){ov.classList.add("on")});
  function close(){ov.classList.remove("on");setTimeout(function(){ov.remove()},350)}
  ov.querySelector(".nw-b").onclick=close;ov.addEventListener("click",function(e){e.target===ov&&close()})}
+window.openNyHours=go;if(/[?&](paint=1|add=|repeat=)/.test(q)||!m&&(Date.now()<P||Date.now()>=Z))return;
 function run(){setTimeout(go,900)}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()}();
