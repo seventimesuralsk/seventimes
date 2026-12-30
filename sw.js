@@ -7,13 +7,13 @@
 //    просто добавляются в него по мере просмотра, старые остаются лежать вечно
 //    (пока сам браузер гостя не решит почистить место на диске).
 
-const APP_CACHE = "seventimes-app-bf28eb92";
+const APP_CACHE = "seventimes-app-dd649f0b";
 const IMAGE_CACHE = "seventimes-images"; // без номера версии — стабильное имя навсегда
 
 const APP_SHELL = [
   "./",
-  "assets/core.css?v=9ad1ee2d",
-  "assets/core.js?v=73bfb0af",
+  "assets/core.css?v=f15ba42f",
+  "assets/core.js?v=d49ba355",
   "assets/menu.js?v=162a1707"
 ];
 
