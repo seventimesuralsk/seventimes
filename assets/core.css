@@ -205,3 +205,11 @@ html.lite *,html.lite :before,html.lite :after{-webkit-backdrop-filter:none!impo
 html.lite .pg-head,html.lite .bk-ios-notif{background:#fff}
 html.st-hide body{visibility:hidden!important}
 @media print{body{display:none!important}}
+/* карточка «Перезагрузка»: светлая, без рамки и затемнения */
+#promoCard-jan{padding:0;background:0 0}
+#promoCard-jan .promo-card{box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+#promoCard-jan .promo-card-gradient,#promoCard-jan .promo-card-seen-label{display:none!important}
+#promoCard-jan .promo-card-bottom-row{top:0;bottom:0;left:18px;align-items:center}
+#promoCard-jan .promo-card-label{max-width:62%}
+#promoCard-jan .promo-card-label-eyebrow{font-size:.7rem;color:#6e6e73;margin-bottom:4px}
+#promoCard-jan .promo-card-label-title{font-size:1.3rem;font-weight:500;line-height:1.15;letter-spacing:-.02em;color:#1d1d1f}
