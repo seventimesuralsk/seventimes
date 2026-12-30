@@ -226,3 +226,24 @@ html.lite #promoCard-jan :before,html.lite #promoCard-jan :after,html.lite #jnOv
 #promoCard-jan .promo-card-label-eyebrow{font-size:.7rem;color:rgba(255,255,255,.78);margin-bottom:4px}
 #promoCard-jan .promo-card-label-title{font-size:1.3rem;font-weight:500;line-height:1.15;letter-spacing:-.02em;color:#fff}
 @media(max-width:359px){#promoCard-jan{--x:50px;--s:72px}#promoCard-jan .promo-card-bottom-row{left:14px}#promoCard-jan .promo-card-label{max-width:66%}#promoCard-jan .promo-card-label-title{font-size:1.15rem}#promoCard-jan .promo-card-label-eyebrow{font-size:.64rem;white-space:nowrap}}
+
+/* «График работы» 31.12–01.01: часы, стрелки сходятся на двенадцати */
+@keyframes hrM{0%{transform:rotate(0)}58%,to{transform:rotate(1080deg)}}
+@keyframes hrH{0%{transform:rotate(0)}58%,to{transform:rotate(360deg)}}
+@keyframes hrW{0%,55%{transform:scale(1);opacity:0}59%{opacity:.7}96%,to{transform:scale(3.6);opacity:0}}
+#promoCard-hours{--x:66px;--y:50%;--s:88px;padding:0;background:0 0}
+#promoCard-hours .promo-card{box-shadow:none}
+#promoCard-hours .promo-card-seen-label{display:none!important}
+#promoCard-hours .promo-card:before,#promoCard-hours .promo-card:after,#promoCard-hours .promo-card-gradient:before,#promoCard-hours .promo-card-gradient:after{content:"";position:absolute;box-sizing:border-box;right:calc(var(--x) - var(--s)/2);top:calc(var(--y) - var(--s)/2);width:var(--s);height:var(--s);pointer-events:none}
+#promoCard-hours .promo-card:before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23ecc88a' stroke-linecap='round'%3E%3Ccircle cx='50' cy='50' r='48' stroke-opacity='.55' stroke-width='1.2'/%3E%3Cg stroke-opacity='.8' stroke-width='1.4'%3E%3Cpath d='M50 7v7' transform='rotate%280 50 50%29'/%3E%3Cpath d='M50 7v3' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 7v3' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 7v7' transform='rotate%2890 50 50%29'/%3E%3Cpath d='M50 7v3' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 7v3' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 7v7' transform='rotate%28180 50 50%29'/%3E%3Cpath d='M50 7v3' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 7v3' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 7v7' transform='rotate%28270 50 50%29'/%3E%3Cpath d='M50 7v3' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 7v3' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#promoCard-hours .promo-card:after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23ecc88a' stroke-linecap='round'%3E%3Cpath d='M50 56V17' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='50' cy='50' r='3' fill='%23ecc88a' stroke='none'/%3E%3C/svg%3E") center/contain no-repeat;animation:hrM 9s cubic-bezier(.6,0,.15,1) infinite;animation-duration:9s!important}
+#promoCard-hours .promo-card-gradient{top:0;height:auto;overflow:hidden;border-radius:inherit;background:radial-gradient(circle at calc(100% - var(--x)) var(--y),rgba(236,200,138,.3),rgba(236,200,138,0) calc(var(--s)*1.35))}
+#promoCard-hours .promo-card-gradient:before{border:1px solid #ecc88a;border-radius:50%;opacity:0;animation:hrW 9s ease-out infinite;animation-duration:9s!important}
+#promoCard-hours .promo-card-gradient:after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23ecc88a' stroke-linecap='round'%3E%3Cpath d='M50 50V29' stroke-width='3.6'/%3E%3C/svg%3E") center/contain no-repeat;animation:hrH 9s cubic-bezier(.6,0,.15,1) infinite;animation-duration:9s!important}
+html.lite #promoCard-hours :before,html.lite #promoCard-hours :after{animation:none!important}
+@media(prefers-reduced-motion:reduce){#promoCard-hours :before,#promoCard-hours :after{animation:none!important}}
+#promoCard-hours .promo-card-bottom-row{top:0;bottom:0;left:18px;align-items:center}
+#promoCard-hours .promo-card-label{max-width:62%}
+#promoCard-hours .promo-card-label-eyebrow{font-size:.7rem;color:#f0d3a0;margin-bottom:4px}
+#promoCard-hours .promo-card-label-title{font-size:1.3rem;font-weight:500;line-height:1.15;letter-spacing:-.02em;color:#fff}
+@media(max-width:359px){#promoCard-hours{--x:48px;--s:68px}#promoCard-hours .promo-card-bottom-row{left:14px}#promoCard-hours .promo-card-label{max-width:66%}#promoCard-hours .promo-card-label-title{font-size:1.15rem}#promoCard-hours .promo-card-label-eyebrow{font-size:.64rem}}
