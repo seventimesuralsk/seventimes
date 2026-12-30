@@ -205,11 +205,24 @@ html.lite *,html.lite :before,html.lite :after{-webkit-backdrop-filter:none!impo
 html.lite .pg-head,html.lite .bk-ios-notif{background:#fff}
 html.st-hide body{visibility:hidden!important}
 @media print{body{display:none!important}}
-/* карточка «Перезагрузка»: светлая, без рамки и затемнения */
-#promoCard-jan{padding:0;background:0 0}
+/* карточка «Перезагрузка»: стрелка делает оборот, от неё по фону расходится волна; дуги медленно вращаются */
+:root{--jr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-190 -190 380 380' fill='none' stroke='%237a1128' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M148.5 -20.9A150 150 0 1 1 92.3 -118.2'/%3E%3Cpath d='M108.6 -148.7L131.7 -87.4L66.7 -95.1z' fill='%237a1128' stroke-width='10'/%3E%3C/svg%3E");--jv:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-190 -190 380 380' fill='none' stroke='%237a1128' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-44-58H46L-12 66'/%3E%3C/svg%3E");--ja:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-300 -300 600 600' fill='none' stroke='%237a1128' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle r='82' pathLength='100' stroke-dasharray='62 38' stroke-opacity='0.3' transform='rotate%2820%29'/%3E%3Ccircle r='128' pathLength='100' stroke-dasharray='34 16 30 20' stroke-opacity='0.24' transform='rotate%28140%29'/%3E%3Ccircle r='184' pathLength='100' stroke-dasharray='70 30' stroke-opacity='0.19' transform='rotate%28250%29'/%3E%3Ccircle r='250' pathLength='100' stroke-dasharray='22 11 40 27' stroke-opacity='0.15' transform='rotate%2860%29'/%3E%3C/svg%3E")}
+@keyframes jnT{0%{transform:rotate(0)}24%,to{transform:rotate(360deg)}}
+@keyframes jnW{0%,17%{transform:scale(.8);opacity:0}22%{opacity:.5}72%,to{transform:scale(5.4);opacity:0}}
+@keyframes jnS{to{transform:rotate(360deg)}}
+#promoCard-jan{--x:64px;--y:50%;--s:94px;padding:0;background:0 0}
 #promoCard-jan .promo-card{box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
-#promoCard-jan .promo-card-gradient,#promoCard-jan .promo-card-seen-label{display:none!important}
+#promoCard-jan .promo-card-seen-label{display:none!important}
+#promoCard-jan .promo-card:before,#promoCard-jan .promo-card:after{content:"";position:absolute;right:calc(var(--x) - var(--s)/2);top:calc(var(--y) - var(--s)/2);width:var(--s);height:var(--s);background:var(--jr) center/contain no-repeat;pointer-events:none}
+#promoCard-jan .promo-card:before{animation:jnT 7s cubic-bezier(.65,0,.2,1) infinite;animation-duration:7s!important}
+#promoCard-jan .promo-card:after{background-image:var(--jv)}
+#promoCard-jan .promo-card-gradient{top:0;height:auto;overflow:hidden;border-radius:inherit;background:0 0;-webkit-mask-image:linear-gradient(90deg,transparent 12%,#000 72%);mask-image:linear-gradient(90deg,transparent 12%,#000 72%)}
+#promoCard-jan .promo-card-gradient:before{content:"";position:absolute;right:calc(var(--x) - var(--s)*2.8);top:calc(var(--y) - var(--s)*2.8);width:calc(var(--s)*5.6);height:calc(var(--s)*5.6);background:var(--ja) center/contain no-repeat;animation:jnS 50s linear infinite;animation-duration:50s!important}
+#promoCard-jan .promo-card-gradient:after{content:"";position:absolute;box-sizing:border-box;right:calc(var(--x) - var(--s)/2);top:calc(var(--y) - var(--s)/2);width:var(--s);height:var(--s);border:1px solid #7a1128;border-radius:50%;opacity:0;animation:jnW 7s ease-out infinite;animation-duration:7s!important}
+html.lite #promoCard-jan :before,html.lite #promoCard-jan :after,html.lite #jnOv *{animation:none!important}
+@media(prefers-reduced-motion:reduce){#promoCard-jan :before,#promoCard-jan :after,#jnOv *{animation:none!important}}
 #promoCard-jan .promo-card-bottom-row{top:0;bottom:0;left:18px;align-items:center}
 #promoCard-jan .promo-card-label{max-width:62%}
 #promoCard-jan .promo-card-label-eyebrow{font-size:.7rem;color:#6e6e73;margin-bottom:4px}
 #promoCard-jan .promo-card-label-title{font-size:1.3rem;font-weight:500;line-height:1.15;letter-spacing:-.02em;color:#1d1d1f}
+@media(max-width:359px){#promoCard-jan{--x:50px;--s:72px}#promoCard-jan .promo-card-bottom-row{left:14px}#promoCard-jan .promo-card-label{max-width:66%}#promoCard-jan .promo-card-label-title{font-size:1.15rem}#promoCard-jan .promo-card-label-eyebrow{font-size:.64rem;white-space:nowrap}}
