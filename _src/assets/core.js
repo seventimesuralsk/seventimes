@@ -150,7 +150,7 @@ function _cartUp(){var t=document.getElementById("cartTotal");if(!t)return;var r
  var ar=document.createElement("span");ar.className="ctx-ar";ar.setAttribute("aria-hidden","true");ar.innerHTML=ARW;e.appendChild(tx);e.appendChild(ar);e.setAttribute("aria-label",S.txt+". "+mn.textContent);
  var cdl=document.getElementById("cartDel");cdl&&(cdl.style.display=S.st==="fl"?"none":"");e.onclick=function(){try{logGuestEvent("Корзина: нажал подборку",S.txt+" | "+P.anchor+" | "+names+" | "+who())}catch(x){}};
  if(!upSeen){upSeen=1;try{logGuestEvent("Корзина: подборка показана",S.txt+" | "+P.anchor+" | "+names)}catch(x){}}}
-var _rcU=renderCart;renderCart=function(){var r=_rcU.apply(this,arguments);try{_cartUp()}catch(x){}return r};
+/* Подборка «Рекомендуем» в корзине убрана 30.12.2026: на её месте промокод (_cartUp больше не вызывается) */
 /* Заказ с подборкой из корзины — в «События гостей» */
 var _soh=saveOrderToHistory;saveOrderToHistory=function(o){try{var ad=JSON.parse(localStorage.getItem("st_ctx_add")||"{}"),tot=cartTotal(),tail=" | чек "+tot+" ₸ | №"+(o&&o.orderNum||"")+" | "+who();Array.isArray(ad)&&(ad={});
  var by=function(v){var I=cart.filter(function(c){return ad[bid(c.id)]===v}),s=I.reduce(function(a,c){return a+c.price*c.qty},0);return{I:I,s:s,txt:"из подборки "+s+" ₸"+(I.length?" ("+I.map(function(c){return c.name+" ×"+c.qty}).join(", ")+")":"")}},k=by("корзина");
@@ -737,3 +737,46 @@ button.pf-row{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}\
 function k(e){var c=e.key;if(c==="PrintScreen"||e.shiftKey&&e.metaKey&&/^[sS345#$%]$/.test(c)){off();if(c==="PrintScreen")try{navigator.clipboard.writeText("Seven Times").catch(function(){})}catch(x){}}}
 addEventListener("keydown",k,true);addEventListener("keyup",k,true);
 document.addEventListener("copy",function(e){var t=e.target;if(t&&t.closest&&t.closest("input,textarea,[contenteditable]"))return;e.preventDefault()});}();
+
+/* Промокоды на свою доставку: подарок к заказу, сумма не меняется. Только доставка с Самала и Абулхаир Хана,
+   сроки у каждого кода свои. Блюда ищем по названию: ID в таблице сдвигаются при вставке строк. Ссылка для сторис: /?code=SET */
+!function(){if(PAGE!=="menu"||typeof renderCart!="function")return;
+var KK=/^kk/i.test(document.documentElement.lang||"")||location.pathname.indexOf("/kk/")>=0,L=function(r,k){return KK?k:r};
+var BR={samal:1,abulhair:1},KEY="st_code";
+/* Кодов пока нет: поле видно, любой код отвечает «Такого кода нет». Новый код (a и z — начало и конец):
+"СЕТ":{a:..,z:..,f:function(x){return /^Сет .*32 ?шт/i.test(x.name)},n:1,g:"Чикен Темпура 10шт",gk:"Чикен Темпура 10 дана",w:L("сет 32 шт","32 даналық сет")} */
+var C={};
+var AL={}; /* другие написания: {SET:"СЕТ"} */
+function norm(v){v=String(v||"").toUpperCase().replace(/[^A-ZА-ЯЁӘІҢҒҮҰҚӨҺ]/g,"");return C.hasOwnProperty(v)?v:AL.hasOwnProperty(v)?AL[v]:""}
+function get(){try{return norm(localStorage.getItem(KEY))}catch(e){return""}}
+function put(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}
+function night(){var m=new Date(Date.now()+18e6),h=m.getUTCHours();return h>=22||h<1}
+/* состояние кода: ok — подарок положен; иначе why — что мешает */
+function state(order){var k=get();if(!k)return null;var c=C[k],s={k:k,g:c.g,gn:L(c.g,c.gk)};
+if(Date.now()<c.a||Date.now()>=c.z){s.why=Date.now()<c.a?L("Код ещё не начал действовать","Код әлі іске қосылған жоқ"):L("Код больше не действует","Кодтың мерзімі өтті");return s}
+if(order&&oType!=="delivery"){s.why=L("Подарок едет только с доставкой","Сыйлық тек жеткізумен беріледі");return s}
+if(_oBranch&&(!BR[_oBranch]||c.only&&c.only!==_oBranch)){s.why=c.only?L("Код работает при доставке с Абулхаир Хана 177","Код Абулхаир Хана 177 филиалынан жеткізгенде жұмыс істейді"):L("Код работает при доставке с Самала 70/3 и Абулхаир Хана 177","Код Самал 70/3 және Абулхаир Хана 177 филиалдарынан жеткізгенде жұмыс істейді");return s}
+if(order&&!_oBranch){s.why=L("Выберите филиал","Филиалды таңдаңыз");return s}
+if(c.night&&!night()){s.why=L("Код работает с 22:00","Код 22:00-ден бастап жұмыс істейді");return s}
+if(c.sum?cartTotal()<c.sum:cart.reduce(function(a,x){return a+(x.price>0&&c.f(x)?x.qty:0)},0)<c.n){s.why=L("Добавьте "+c.w+", и "+s.gn+" в подарок",c.w+" қосыңыз, "+s.gn+" сыйлыққа");return s}
+s.ok=1;return s}
+function css(){if(document.getElementById("pcCss"))return;var e=document.createElement("style");e.id="pcCss";
+e.textContent=".pcd{margin:0 0 12px}.pcd form{display:flex;gap:8px;margin:0}.pcd input{flex:1;min-width:0;height:44px;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:12px;padding:0 14px;font:400 16px -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:#1d1d1f;background:#fff;text-transform:uppercase;outline:0;-webkit-appearance:none}.pcd input::placeholder{text-transform:none;color:#86868b}.pcd input:focus{border-color:#1d1d1f}.pcd button{height:44px;border:0;border-radius:12px;padding:0 16px;background:#f0f0f2;color:#1d1d1f;font:400 .82rem -apple-system,BlinkMacSystemFont,Inter,sans-serif;cursor:pointer}.pcd .pcr{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f5f5f7;border-radius:12px;padding:10px 4px 10px 14px}.pcd .pcr b{display:block;font-weight:400;font-size:.84rem;color:#1d1d1f}.pcd .pcr span{display:block;font-size:.72rem;line-height:1.4;color:#6e6e73;margin-top:2px}.pcd .pcr button{background:none;padding:0 12px;font-size:1.1rem;color:#6e6e73;flex:none}.pcd .pce{font-size:.72rem;color:#b3261e;margin-top:6px}.pcd .pce:empty{display:none}";document.head.appendChild(e)}
+function paint(){var t=document.getElementById("cartTotal"),row=t&&t.closest(".trow"),e=document.getElementById("pcBox");if(!row)return;if(!cart.length){e&&e.remove();return}
+css();if(!e){e=document.createElement("div");e.id="pcBox";e.className="pcd";var d=document.getElementById("cartDel");row.parentNode.insertBefore(e,d&&d.parentNode===row.parentNode?d:row)}
+var s=state(),sig=s?s.k+"|"+(s.why||"ok"):"in";if(e.getAttribute("data-s")===sig)return;e.setAttribute("data-s",sig);
+if(!s){e.innerHTML='<form><input id="pcIn" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="'+L("Промокод","Промокод")+'" placeholder="'+L("Промокод","Промокод")+'"><button type="submit">'+L("Применить","Қолдану")+'</button></form><div class="pce" role="alert"></div>';
+e.firstChild.onsubmit=function(ev){ev.preventDefault();var i=document.getElementById("pcIn"),k=norm(i.value);if(!k){e.querySelector(".pce").textContent=i.value.trim()?L("Такого кода нет","Мұндай код жоқ"):L("Введите код","Кодты енгізіңіз");return}i.blur();put(k);try{logGuestEvent("Промокод введён",k)}catch(x){}paint()};return}
+e.innerHTML='<div class="pcr"><div><b>'+(s.ok?_esc(s.gn)+L(" в подарок"," сыйлыққа"):L("Код ","Код ")+s.k)+'</b><span>'+_esc(s.ok?L("Код "+s.k+", при доставке","Код "+s.k+", жеткізумен"):s.why)+'</span></div><button type="button" aria-label="'+L("Убрать код","Кодты алып тастау")+'">×</button></div>';
+e.querySelector("button").onclick=function(){put("");paint()}}
+var rc=renderCart;renderCart=function(){var r=rc.apply(this,arguments);try{paint()}catch(x){}return r};
+/* строка подарка в оформлении */
+function sumRow(){var o=document.getElementById("osum");if(!o)return;var p=document.getElementById("pcSum");p&&p.remove();var s=state(1);if(!s)return;css();var d=document.createElement("div");d.id="pcSum";d.className="osumrow";d.innerHTML=s.ok?"<span>"+_esc(s.gn)+"</span><span>"+L("в подарок","сыйлыққа")+"</span>":"<span>"+_esc(L("Код ","Код ")+s.k+": "+s.why)+"</span>";o.insertBefore(d,o.lastElementChild)}
+var rs=renderSum;renderSum=function(){var r=rs.apply(this,arguments);try{sumRow()}catch(x){}return r};
+var om=document.getElementById("orderMov");om&&om.addEventListener("click",function(){setTimeout(function(){try{sumRow()}catch(x){}},60)});
+/* в сообщение и журнал заказов. Строка с 🎁 сама вырезается при «Повторить заказ» */
+var cs=confirmAndSendOrder;confirmAndSendOrder=function(){var used="";try{if(!_orderSending){var s=state(1);if(s&&s.ok&&_pendingOrderMsg.indexOf("🎁")<0){used=s.k;_pendingOrderMsg=_pendingOrderMsg.replace(/(\nИтого: [^\n]*\n)/,function(m){return m+"🎁 Подарок по коду "+s.k+": "+s.g+"\n"});_pendingStatsDetails=String(_pendingStatsDetails).replace(" | Товары:"," | Промокод:"+s.k+" ("+s.g+") | Товары:")}}}catch(x){}
+var r=cs.apply(this,arguments);if(used){put("");try{logGuestEvent("Заказ с промокодом",used)}catch(x){}}return r};
+/* ссылка из сторис: код уже в корзине */
+try{var q=norm(new URLSearchParams(location.search).get("code"));if(q){put(q);logGuestEvent("Пришёл по ссылке с промокодом",q);var c=C[q];setTimeout(function(){showToast(L("Код "+q+" в корзине. Добавьте "+c.w,"Код "+q+" себетте. "+c.w+" қосыңыз"))},1500)}}catch(x){}
+}();
