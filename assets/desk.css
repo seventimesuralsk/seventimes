@@ -841,7 +841,8 @@ html[data-page=profile] #profileBody .pf-ths,html[data-page=profile] #profileBod
 .dpf-vfa{display:inline-flex;color:rgba(255,255,255,.78);vertical-align:.04em;transition:opacity .2s ease!important}.dpf-vfa:hover{opacity:.8}.dpf-vfa .dpf-vf{margin-left:.16em}
 html[data-page=verified] #vfBody{max-width:620px;margin:0 auto;padding:24px 0 56px}html[data-page=verified] .vfp-hero h1{font-size:40px}html[data-page=verified] .vfp-bd{width:128px;height:128px}
 .dpf-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:300px;padding:36px;border-radius:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff}.dpf-lock i{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);margin-bottom:6px}.dpf-lock b{font-size:1.35rem;font-weight:500;letter-spacing:-.01em}.dpf-lock span{font-size:.95rem;color:rgba(255,255,255,.62)}
-#dkNow #promoCard-jan .promo-card-gradient{display:none!important}
+#dkNow #promoCard-jan{--x:24%;--y:46%;--s:clamp(120px,14vw,200px)}
+#dkNow #promoCard-jan .promo-card-gradient{top:0!important;height:auto!important;background:0 0!important;border-radius:20px!important}
 #dkNow #promoCard-jan .promo-card{box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)!important}
 #dkNow #promoCard-jan .promo-card-label{max-width:none}
 #dkNow #promoCard-jan .promo-card-label-title{color:#1d1d1f!important;text-transform:none;font-size:1.6rem!important;letter-spacing:-.015em!important}
