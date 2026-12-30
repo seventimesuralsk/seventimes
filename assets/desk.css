@@ -849,8 +849,9 @@ html[data-page=verified] #vfBody{max-width:620px;margin:0 auto;padding:24px 0 56
 
 #dkNow #promoCarousel:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
 #dkNow #promoCarousel:has(>:nth-child(3)) #promoCard-jan{--s:clamp(84px,9.4vw,136px)}
-#dkNow #promoCard-hours{--x:26%;--y:42%;--s:clamp(84px,9.4vw,136px)}
-#dkNow #promoCard-hours .promo-card-gradient{top:0!important;height:auto!important;background:radial-gradient(circle at 74% 42%,rgba(236,200,138,.3),rgba(236,200,138,0) 55%)!important;border-radius:20px!important}
+#dkNow #promoCard-hours{--h:86%;--b:6%}
+#dkNow #promoCard-hours .promo-card{overflow:hidden!important}
+#dkNow #promoCard-hours .promo-card-gradient{top:0!important;height:auto!important;background:linear-gradient(180deg,rgba(8,20,45,0) 45%,rgba(8,20,45,.78))!important;border-radius:20px!important}
 #dkNow #promoCard-hours .promo-card-label{max-width:none}
 #dkNow #promoCard-hours .promo-card-label-title{color:#fff!important;text-transform:none;font-size:1.6rem!important;letter-spacing:-.015em!important}
-#dkNow #promoCard-hours .promo-card-label-eyebrow{color:#f0d3a0!important}
+#dkNow #promoCard-hours .promo-card-label-eyebrow{color:#cfe0f5!important}
