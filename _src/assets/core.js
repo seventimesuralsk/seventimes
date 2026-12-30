@@ -777,8 +777,9 @@ I.addEventListener("input",function(){if(/\s/.test(I.value)){var p=I.value.slice
 clearTimeout(tm);tm=0;mark(0);F.classList.toggle("wait",!!I.value);if(I.value)tm=setTimeout(check,500)});
 I.addEventListener("blur",function(){tm&&check()});
 F.onsubmit=function(ev){ev.preventDefault();check()};return}
-e.innerHTML='<div class="pcr">'+TK+'<div><b>'+(s.ok?_esc(s.gn)+L(" в подарок"," сыйлыққа"):L("Код ","Код ")+s.k)+'</b><span>'+_esc(s.ok?L("Код "+s.k+", при доставке","Код "+s.k+", жеткізумен"):s.why)+'</span></div><button type="button" aria-label="'+L("Убрать код","Кодты алып тастау")+'">×</button></div>';
-e.querySelector("button").onclick=function(){put("");paint()}}
+e.innerHTML='<div class="pcr">'+TK+'<div><b>'+(s.ok?_esc(s.gn)+L(" в подарок"," сыйлыққа"):L("Код ","Код ")+s.k)+'</b><span>'+_esc(s.ok?L("Код "+s.k+", при доставке","Код "+s.k+", жеткізумен"):s.why)+'</span></div>'+(s.ok?"":'<button type="button" aria-label="'+L("Убрать код","Кодты алып тастау")+'">×</button>')+'</div>';
+/* подарок положен — код убрать нельзя; крестик есть, только пока код не даёт подарка */
+var X=e.querySelector("button");if(X)X.onclick=function(){put("");paint()}}
 var rc=renderCart;renderCart=function(){var r=rc.apply(this,arguments);try{paint()}catch(x){}return r};
 /* строка подарка в оформлении */
 function sumRow(){var o=document.getElementById("osum");if(!o)return;var p=document.getElementById("pcSum");p&&p.remove();var s=state(1);if(!s)return;css();var d=document.createElement("div");d.id="pcSum";d.className="osumrow";d.innerHTML=s.ok?"<span>"+_esc(s.gn)+"</span><span>"+L("в подарок","сыйлыққа")+"</span>":"<span>"+_esc(L("Код ","Код ")+s.k+": "+s.why)+"</span>";o.insertBefore(d,o.lastElementChild)}
