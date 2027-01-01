@@ -83,7 +83,7 @@ if(bn){
 // форма «Забытые вещи»: только 12:00–01:30 по Уральску
 var lf=$("spLost");
 function kzMin(){var d=new Date(Date.now()+18e6);return d.getUTCHours()*60+d.getUTCMinutes()}
-function lfOpen(){var m=kzMin();if(typeof _shortDay=="function"&&_shortDay())return m>=720&&m<1110;return m>=720||m<90}
+function lfOpen(){var m=kzMin();return m>=720||m<90}
 function lfGate(){if(!lf)return;var o=lfOpen();lf.classList.toggle("closed",!o);
   [].forEach.call(lf.querySelectorAll(".sp-in,.sp-lf-btn"),function(x){x.disabled=!o});
   $("lfS").textContent=o?TX.btn:TX.btnC;$("lfT").textContent=o?TX.open:TX.closed}
