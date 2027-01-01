@@ -578,7 +578,7 @@ html[data-page=faq] body,html[data-page=faq] .pg-wrap{background:#fff!important}
 .sp2 .sp-search:focus-within{background:#fff!important;box-shadow:0 0 0 1px #d2d2d7,0 20px 50px -20px rgba(0,0,0,.25)}
 .sp2 .sp-search input{font-size:1.1rem!important}
 .sp2 #spRes{max-width:760px;margin:-40px auto 40px!important}
-.sp2 .sp-bn{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px!important;overflow:visible!important;margin-bottom:56px}
+.sp2 .sp-bn{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px!important;overflow:visible!important;margin-bottom:56px}
 .sp2 .sp-sl{min-height:190px!important;padding:30px!important;border-radius:28px!important;flex:none!important;transition:transform .6s var(--dk-ease),box-shadow .6s ease!important}
 .sp2 .sp-sl:hover{transform:translateY(-5px);box-shadow:0 30px 60px -28px rgba(0,0,0,.4)}
 .sp2 .sp-sl b{font-size:1.4rem!important;font-weight:500!important;letter-spacing:-.025em}
