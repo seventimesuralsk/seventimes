@@ -311,6 +311,34 @@ function ask(q,M){
   R.only=!L.length&&R.go.length>0;
   return R
 }
+/* ---------- язык гостя ---------- */
+/* отвечаем на том языке, на котором пишут: казахский и русский внутри, английский подгружается отдельно (find-en.js) */
+var PG=KZ?"kk":"ru",LG=PG,GB=null,enw=0;
+var RKK=/ (?:калай\S*|болады|болама|бар ма|бар ма екен|канша\S*|кайда\S*|кашан|маган|саган|сизге|бизге|бизде|сиздерд\S*|жейм\S*|жесе\S*|жеген|тамак\S*|арзан\S*|жеткиз\S*|рахмет\S*|адамга|адамбыз|балага|балалар\S*|балам\S*|тойымд\S*|карным|карын|дамди\S*|тапсырыс\S*|мекен\S*|кымбат\S*|неге|кандай|керек|ертен|бугин|казир|тунде|ашык\S*|жабык\S*|салем\S* калай\S*|ауырып|шаршад\S*|тонып|ушеу\S*|екеу\S*|тортеу\S*|бесеу\S*|усын\S*|алайын|алсам|берин\S*|берш\S*|жасан\S*|ащы|татти|балык\S*|тауык\S*|сиыр|кыз|жигит|достар\S*|азил\S*|калжын\S*|жокпа|емес|сен|сиз|мен|ет)(?= )/,
+ RRU=/ (?:что|че|чо|как|сколько|скока|хочу|хотим|хочется|можно|есть|нас|мне|нам|для|где|когда|почему|зачем|привет\S*|здравств\S*|спасибо|дайте|дай|вы|ты|мы|я|у|в|на|или|без|самый|самая|самое|какой|какая|какие|до|из|по|не|это|недорого|подешевле|посытнее|нужно|надо|заказать|доставк\S*|добрый|доброе|собери\S*)(?= )/,
+ REN=/^(?:the|is|are|you|your|do|does|have|has|what|whats|how|much|many|where|when|who|why|can|could|want|need|we|my|me|i|im|to|for|with|and|or|of|some|something|anything|any|best|cheap|cheapest|cheaper|hungry|hello|hi|hey|thanks|thank|please|open|close|closed|deliver|delivery|order|pay|payment|table|people|persons|kids|children|kid|good|help|who|tell|make|give|no|not|without|recommend|suggest|birthday|party|spicy|vegetarian|vegan|halal|food|eat|dinner|lunch|breakfast|late|night|time|today|now|still|under|about|in|on|at|a|an|it|there|get|would|like|should|tonight|us|love|joke|robot|human|sweet|hot|cold|drunk|sick|sad|bored|tired|hangover|chicken|wings|fries|beef|fish|rolls|set|two|three|four|five|six|free|price|book|card|cash|be|late|this|that|so|am|was|will|from|english|speak|girlfriend|wife|husband|friends|friend|date|combo|soup|salad|cheese|meat|baked|fried|crispy|surprise)$/,
+ RES=/^(?:hungry|cheap|cheapest|cheaper|deliver|delivery|kids|children|vegetarian|recommend|breakfast|dinner|lunch|spicy|birthday|fries|wings|please|hangover|sushi rolls|crispy|surprise|bored|tired)$/;
+function lang(q){
+  if(/[әіғқңөұүһ]/i.test(q))return"kk";var t=fold(q),w,n;
+  if(/[а-я]/.test(t)){n=(t.match(new RegExp(RKK.source,"g"))||[]).length;if(n&&(n>1||!RRU.test(t)))return"kk";if(RRU.test(t))return"ru";return LG==="en"?PG:LG}
+  if(/[a-z]/.test(t)){w=t.trim().split(" ").filter(function(x){return/[a-z]/.test(x)});n=w.filter(function(x){return REN.test(x)}).length;if(n>=2&&n/w.length>=.5||w.length===1&&RES.test(w[0]))return"en";if(LG==="en"&&(RRU.test(fold(lit(q)))||HI.test(fold(lit(q)))&&!/^ (?:hi|hey|hello)/.test(t)))return PG}
+  return LG}
+function en(s){ /* русская фраза → английская; числа переносим как есть */
+  if(!GB||!s)return s;if(GB.s[s])return GB.s[s];
+  var a=[],k=s.replace(/\d+(?:[:.,\u00a0]\d+)*/g,function(x){a.push(x);return"#"});
+  if(GB.s[k]){var i=0;return GB.s[k].replace(/#/g,function(){return a[i++]})}
+  var p=s.replace(/([.!?:])\s+/g,"$1\u0001").split("\u0001");
+  return p.length>1?p.map(en).join(" "):s}
+function tt(p){return LG==="kk"?p[1]:LG==="en"?en(p[0]):p[0]}
+function trn(s){return LG==="en"?GB&&GB.d[s]||s:LG===PG?W.trn?W.trn(s):s:s}
+function trnDesc(s){if(LG!=="en"||!GB)return LG===PG&&W.trnDesc?W.trnDesc(s):s;
+  return String(s).split(/\s*[,;+]\s*/).filter(Boolean).map(function(x){return GB.i[x.toLowerCase().replace(/[.\s]+$/,"")]||GB.d[x]||x}).join(", ").replace(/^./,function(c){return c.toUpperCase()})}
+function bdn(b){var n=branchDisplayName(b);return LG==="en"&&GB&&GB.b[b]||n}
+function url(h){return LG==="kk"&&PG==="ru"?"kk/"+h:LG==="ru"&&PG==="kk"?"../"+h:h}
+function setLg(l){LG=l==="en"&&!GB?PG:l;T=LG==="en"?GB.T:TL[LG];X=LG==="en"?GB.X:XL[LG]}
+function enLoad(){if(GB||enw||!D||!D.createElement||!D.head)return;enw=1;var s=D.createElement("script"),m=D.querySelector&&D.querySelector('meta[name="st-b"]');s.src=(PG==="kk"?"../":"")+"assets/find-en.js?v="+(m?m.content:"1");s.onerror=function(){enw=2};D.head.appendChild(s)}
+/* английское сообщение → то же по-русски: дальше работает один и тот же мозг */
+function ru(q){if(!GB)return q;var t=" "+String(q).toLowerCase().replace(/[’`]/g,"'").replace(/'(?=re |m |d |ll |t )/g,"").replace(/\b(what|where|who|how|it|that)s\b/g,"$1 s").replace(/[^a-zа-я0-9*+]+/g," ").trim()+" ";GB.p.forEach(function(p){t=t.replace(p[0],p[1]).replace(/ +/g," ")});return t.trim()||q}
 /* ---------- совет ---------- */
 /* гость пишет как человеку: «нас трое, есть 5000», «на мели», «устал» → готовый набор из живого меню.
    Нигде на сайте об этом не говорим: гость должен наткнуться сам. */
@@ -439,7 +467,7 @@ var TP=`1|c|d|dk
 6|sxq|r|ho+za32+fi+ft*2
 6|vpf|q|pm*2+pz+ha*2+ac*2
 6|bmy|b|gb*3+cz*3+fr*4+k1*2`.split("\n").map(function(x){var p=x.split("|");return{n:+p[0],g:p[1],t:p[2],x:p[3]}});
-var TT={d:["Донер","Донер"],r:["Роллы","Роллдар"],p:["Пицца","Пицца"],e:["Пицца и крылышки","Пицца мен қанатшалар"],i:["Роллы и пицца","Роллдар мен пицца"],k:["Роллы и крылышки","Роллдар мен қанатшалар"],m:["Всё сразу","Бәрі бірден"],h:["Горячее","Ыстық тағамдар"],u:["Суп","Сорпа"],b:["Бургеры","Бургерлер"],l:["Полегче","Жеңілірек"],a:["Паста","Паста"],n:["Перекус","Тіскебасар"],w:["Крылышки","Қанатшалар"],q:["Пицца и хачапури","Пицца мен хачапури"],o:["Пицца и донер","Пицца мен донер"],j:["Бизнес-ланч","Бизнес-ланч"],c:["Детям","Балаларға"],z:["Ваш набор","Сіздің жиынтық"],up:["Добавить к заказу","Тапсырысқа қосу"],c2:["Детский стол","Балалар дастарқаны"],c3:["Домашнее детям","Балаларға үй тағамы"]};
+var TT={d:["Донер","Донер"],r:["Роллы","Роллдар"],p:["Пицца","Пицца"],e:["Пицца и крылышки","Пицца мен қанатшалар"],i:["Роллы и пицца","Роллдар мен пицца"],k:["Роллы и крылышки","Роллдар мен қанатшалар"],m:["Всё сразу","Бәрі бірден"],h:["Горячее","Ыстық тағамдар"],u:["Суп","Сорпа"],b:["Бургеры","Бургерлер"],l:["Полегче","Жеңілірек"],a:["Паста","Паста"],n:["Перекус","Тіскебасар"],w:["Крылышки","Қанатшалар"],q:["Пицца и хачапури","Пицца мен хачапури"],o:["Пицца и донер","Пицца мен донер"],j:["Бизнес-ланч","Бизнес-ланч"],x:["Пицца, роллы и крылышки","Пицца, роллдар мен қанатшалар"],c:["Детям","Балаларға"],z:["Ваш набор","Сіздің жиынтық"],up:["Добавить к заказу","Тапсырысқа қосу"],c2:["Детский стол","Балалар дастарқаны"],c3:["Домашнее детям","Балаларға үй тағамы"]};
 /* ситуация: ключ | начала слов | фразы | кому подходит | сколько людей, если не сказано | что отвечаем ru | kk */
 var SC=[
 ["yay","новосел отметить отметим отпраздн","(?:сдал|закрыл)\\S* (?:экзам\\S*|сесси\\S*|диплом\\S*|права)|получил\\S* (?:права|диплом|премию|повышение|работу)|повысили|у меня праздник|куттыктау\\S*|купил\\S* (?:машин\\S*|квартир\\S*)",["y","m","q"],0,"Это надо отметить","Мұны атап өту керек"],
@@ -449,15 +477,15 @@ var SC=[
 ["bday","именин юбиле днюх туылган","д(?:е)?н\\S* ?ро[жш]\\S*|туган кун\\S*|д р| др ",["y","f","m"],6,"День рождения. Стол соберём","Туған күн. Дастарқанды біз жинаймыз"],
 ["preg","беремен жукти","",["o","u"],1,"Горячее, без роллов","Ыстық тағамдар, роллсыз","s"],
 ["hang","похмел бодун перепил сушняк бухал","после вчера\\S*",["u","o"],1,"Тяжёлое утро. Вот горячее","Ауыр таң. Міне, ыстық сорпа"],
-["sick","заболе болею болеет простуд температур мигрен грипп ауырып ауырды","суык ти\\S*|горло боли\\S*|(?:голова|живот) боли\\S*|бас ауыр\\S*",["u","l"],1,"Выздоравливайте. Вот горячее","Тез жазылыңыз. Міне, ыстық сорпа","s"],
+["sick","заболе болею болеет простуд температур мигрен грипп ауырып ауырды","суык ти\\S*|(?:горло|голова|живот) боли\\S*|боли\\S* (?:горло|голова|живот|зуб\\S*)|(?:бас|иш|тамак)\\S* ауыр\\S*|бас ауыр\\S*",["u","l"],1,"Выздоравливайте. Вот горячее","Тез жазылыңыз. Міне, ыстық сорпа","s"],
 ["sad","проигра груст депресс тоскл одинок рассталс рассталас бросил уволил развел расста конилсиз мунай расстроен","плох\\S* настроен\\S*|настроен\\S* плох\\S*|мне плохо|нет настроен\\S*|тяжелый день",["h","p","d"],1,"Бывает. Сначала поешьте","Болады. Алдымен тамақтанып алыңыз"],
-["tired","выспал выспат устал заебал задолбал шаршад шаршап","после работы|лень готовить|не хочу готовить|неохота готовить|лень",["h","p","o"],1,"Отдыхайте. Готовим мы","Демалыңыз. Тамақты біз дайындаймыз"],
+["tired","выспал выспат устал заебал задолбал шаршад шаршап","после работы|(?:жена|мама|муж|девушка) не (?:хочет|будет|умеет) готовить|лень готовить|не хочу готовить|неохота готовить|лень",["h","p","o"],1,"Отдыхайте. Готовим мы","Демалыңыз. Тамақты біз дайындаймыз"],
 ["stud","студен школьни стипенд сесси экзамен общаг","убт|ент",["c"],0,"До стипендии доживём","Стипендияға дейін жетеміз"],
 ["poor","бомж нищ нищеб бедн безработ малоиму","(?:нет|мало|без) (?:денег|денюж\\S*|бабла|бабок|бабла)|(?:денег|бабла|бабок) (?:нет|мало)|до зарплаты|на мели|последние деньги|последни\\S* тенге|акша (?:жок|аз)|акшам (?:жок|аз)",["c"],1,"Денег мало, а поесть надо нормально","Ақша аз болса да, тойып тамақтану керек"],
 ["rich","зарплат богат роскош шикарн премиум олигар миллион","ни в чем себе|деньги есть|подороже|самое дорогое|гуляем",["q"],0,"Ни в чём себе не отказывайте","Өзіңізді еркелетіңіз"],
-["date","свидани романти любим годовщин валентин суйикти гашык жених невест","(?:с|для) (?:девушк|парн|муж|жен)\\S*|8 марта|мы вдвоем",["x","s"],2,"Для двоих. Без суеты","Екеуге. Асықпай"],
+["date","девушк свидани романти любим годовщин валентин суйикти гашык жених невест","(?:с|для) (?:парн|муж|жен)\\S*|8 марта|мы вдвоем|кыз дос\\S*|суйиктим\\S*",["x","s"],2,"Для двоих. Без суеты","Екеуге. Асықпай"],
 ["movie","футбол кино фильм сериал матч нетфликс болельщ болеть плейстейш приставк киберспорт","смотреть\\S* (?:игру|бой)|ufc|играем в|дот[уа]|доту|cs go| кс ",["m","p","w"],0,"Под кино и футбол","Кино мен футболға"],
-["guest","конак","(?:мам|пап|тещ|свекр|бабушк|родствен|сестр|брат|друг)\\S* (?:приех|приед|в гост)\\S*|гости (?:приш|приех|при?д|едут|идут|на пороге|скоро)\\S*|ждем гостей|приш\\S* гости|для гостей",["f","y","h"],4,"Гости на пороге","Қонақ келді"],
+["guest","конак","(?:мам|пап|тещ|свекр|бабушк|родствен|сестр|брат|друг)\\S* (?:приех|приед|приш|в гост)\\S*|(?:анам|акем|ата анам|туыстар\\S*|апам|ағам|достарым) кел\\S*|гости (?:приш|приех|при?д|едут|идут|на пороге|скоро)\\S*|ждем гостей|приш\\S* гости|для гостей",["f","y","h"],4,"Гости на пороге","Қонақ келді"],
 ["friend","проставля простав днюшк пятниц друзья друзей друзьям друган компани толп тусовк тусим вечерин посидел посиде достар девичник мальчишник пацаны кореша братв жолдас","",["y","m"],4,"На компанию","Достармен"],
 ["family","семья семьей семьи семью семейн отбас родител бабушк дедушк ата-ана","(?:с|для|вся) (?:мам|пап|семь)\\S*|всей семь\\S*|мам\\S* и пап\\S*|а?та ана\\S*",["f","o","a"],4,"Семейный стол","Отбасылық дастарқан"],
 ["gym","трениров качал качк качаю спортзал протеин белков белок белка кето жаттыг","после зала|на массу| зал ",["g"],1,"После зала. Больше мяса","Жаттығудан кейін. Ет көбірек"],
@@ -465,10 +493,10 @@ var SC=[
 ["work","офис коллег перекус обеден","на работ[еу]|в обед|на обед|жумыста|туски ас\\S*",["j","t","d"],1,"На обед","Түскі асқа"],
 ["dinner","ужин","на вечер|кешки ас\\S*",["a","h","o"],0,"На ужин","Кешкі асқа"],
 ["road","дорогу поезд","в машин[уе]|с собой|на ходу|на бегу|спешу|тороплюсь|побыстрее|жолга",["t","d"],1,"Удобно взять с собой","Өзіңізбен алып кетуге ыңғайлы"],
-["night","ночью ночной ночно","среди ночи|на ночь|поздно вечером|тунде|тунги",["d","p","h"],1,"Ночью тоже хочется","Түнде де тамақ ішкің келеді"],
+["night","ночью ночной ночно","не могу (?:уснуть|заснуть)|не спится|уйкым келмей\\S*|среди ночи|на ночь|поздно вечером|тунде|тунги",["d","p","h"],1,"Ночью тоже хочется","Түнде де тамақ ішкің келеді"],
 ["cold","холодно замерз согрет тонып тонды","мороз|дожд\\S*(?: \\S+)?|снег\\S*|метель|буран|суык (?:болды|екен|кой)",["u","o"],1,"Согревайтесь","Жылыныңыз"],
 ["first","впервые","(?:первый|первые|в 1|1) раз\\S*|никогда не (?:был|пробовал|заказывал)\\S*|алгаш рет|биринши рет",["a"],0,"Для первого раза","Алғаш келгендерге"],
-["hungry","пожева покуша голод жрать похава пожрат нажрат хавать наесть сытн сытно тойып ашыкт","тамак керек|срочно \\S*(?: \\S+)? ?(?:поесть|еду|еда)|(?:надо|мне бы|охота|где бы) (?:по)?есть|хочу (?:есть|кушать|жрать)|хочется (?:есть|кушать)|умираю|съел бы слона|карным ашты|карын ашты|аш (?:кой|болып)",["h"],1,"Сытно и много","Тойымды әрі көп"],
+["hungry","пожева покуша голод жрать похава пожрат нажрат хавать наесть сытн сытно тойып ашыкт","тамак керек|тойымды\\S*|срочно \\S*(?: \\S+)? ?(?:поесть|еду|еда)|(?:надо|мне бы|охота|где бы) (?:по)?есть|хочу (?:есть|кушать|жрать)|хочется (?:есть|кушать)|умираю|съел бы слона|(?:карным|карын) аш\\S*|аш (?:кой|болып)|накорм\\S*|(?:чем|что) (?:по)?кормить|чем накормить \\S+|(?:парень|муж|мужик|сын|брат) (?:голодн|хочет есть)\\S*|хавчик\\S*|заточить|закинуть в себя|чего пожевать",["h"],1,"Сытно и много","Тойымды әрі көп"],
 ["surp","удиви рандом наугад","на (?:твой|ваш|свой) (?:вкус|выбор)|что угодно|все равно что|без разницы|кез келген",["a","q"],0,"Выбрали за вас","Сіз үшін таңдадық"],
 ["rec","попул рекоменд порекоменд рекаменд порекаменд рекомед посовет советуе подскаж предлож посоветуй усынас усыны кенес recommend advise suggest вкусняш вкусненьк","все равно|пофиг|похуй|по барабану|не бар|чаще всего|больше всего берут|ен дамди\\S*|что заходит|что зайдет|\\sрек\\s|\\sреки\\s|что (?:мне |нам |бы |тут |у вас |можно |лучше |сегодня |такого |самое )*(?:взять|заказать|поесть|покушать|выбрать|есть|вкусн\\S*|попробовать|кушать|хорошего|советуе\\S*|порекоменд\\S*|рекоменд\\S*)|чего (?:бы )?(?:поесть|покушать|вкусн\\S*)|че (?:бы )?(?:взять|заказать|поесть|похавать|вкусн\\S*)|что ?(?:то|нибудь) вкусн\\S*|самое вкусн\\S*|самый вкусн\\S*|самое лучшее|лучшее блюдо|\\sтоп\\s|\\sхит\\s|\\sхиты\\s|популярн\\S*|не знаю|помо\\S* (?:с )?выб\\S*|выбери\\S*|самые вкусн\\S*|не (?:усын\\S*|алайын|алсам|жейми[зн]|жесем|тапсырыс)|what (?:to|should)|best",["a"],0,"Мы бы взяли вот это","Біз мынаны алар едік"]
 ].map(function(a){return{k:a[0],w:a[1]?a[1].split(" "):[],r:a[2]?new RegExp("(?:^|\\s)(?:"+a[2].replace(/^\\s/,"")+")(?=\\s|$)"):null,rs:a[2]?new RegExp(a[2]):null,g:a[3],n:a[4],t:[a[5],a[6]],no:a[7]||""}});
@@ -483,7 +511,9 @@ var NW={"двое":2,"двоих":2,"двоим":2,"двоем":2,"вдвоем"
 "семеро":7,"семерых":7,"всемером":7,"жетеу":7,"жетеумиз":7,"восьмеро":8,"восьмерых":8,"девятеро":9,"десятеро":10,"десятерых":10},
 NC={"одного":1,"одному":1,"одной":1,"один":1,"одна":1,"два":2,"две":2,"три":3,"четыре":4,"пять":5,"пяти":5,"шесть":6,"шести":6,"семь":7,"восемь":8,"девять":9,"десять":10,"двенадцать":12,"пятнадцать":15,"двадцать":20,"еки":2,"уш":3,"торт":4,"бес":5,"алты":6,"жети":7,"сегиз":8,"он":10},
 PER="(?:человек\\S*|чел|чела|челик\\S*|персон\\S*|люд\\S*|гост\\S*|друз\\S*|взросл\\S*|рыл\\S*|пацан\\S*|парн\\S*|девуш\\S*|девчон\\S*|девоч\\S*|подруг\\S*|студент\\S*|адам\\S*|киси\\S*|people|persons?)",
-KID="(?:дет(?:и|ей|ям|ьми|ками|ки|кам|ок|ишк\\S*|вор\\S*)|ребен\\S*|ребят(?:енк|ишк)\\S*|малыш\\S*|сын\\S*|доч\\S*|внук\\S*|внуч\\S*|бала|балам|балага|балалар\\S*|балдар\\S*|kids?|child\\S*)";
+KID="(?:дет(?:и|ей|ям|ьми|ками|ки|кам|ок|ишк\\S*|вор\\S*)|ребен\\S*|ребят(?:енк|ишк)\\S*|малыш\\S*|сын\\S*|доч\\S*|внук\\S*|внуч\\S*|бала|балам\\S*|балага|балалар\\S*|балдар\\S*|kids?|child\\S*)";
+[["екеу",2],["ушеу",3],["тортеу",4],["бесеу",5],["алтау",6],["жетеу",7],["сегизеу",8]].forEach(function(x){["","миз","мыз","уимиз","уимыз"].forEach(function(a){["","ге","га"].forEach(function(b){NW[x[0]+a+b]=x[1]})})});NW["шестерым"]=6;NW["семерым"]=7;NW["пятерым"]=5;NW["девятерых"]=9;
+function ppl(t){return t.replace(/ (двоим|троим|четверым|пятерым|двоих|троих|четверых|пятерых|шестерых|семерых|восьмерых|девятерых|десятерых|(?:екеу|ушеу|тортеу|бесеу|алтау|жетеу)(?:миз|мыз)?(?:ге|га))(?= )(?! (?:чел|адам|дет|бала|ребят))/," $1 человек")}
 function numOf(x){return/^\d+$/.test(x)?+x:NW[x]||NC[x]||0}
 var NR="(\\d{1,2}|"+Object.keys(NW).concat(Object.keys(NC)).sort(function(a,b){return b.length-a.length}).join("|")+")";
 var R1=new RegExp(" "+NR+" (?:ти |х |ых |их |ми |ем )?(?:маленьк\\S* |малых )?"+KID+"(?= )"),R2=new RegExp(" "+NR+" (?:ти |х |ых |их |ми |ем )?"+PER+"(?= )"),
@@ -503,17 +533,19 @@ function money(t){ /* «5 тысяч», «по 2000 с человека», «3к
 }
 var EXC=[[/рыб|лосос|семг|морепрод|краб|креветк|балык/,/лосос|с[её]мг|рыб|уха|краб|кани|креветк|эби|угор|угр|унаги|сяке|филадельф|калифорн|гейш|токио|япон|голд|хоку|микс|сет /i,"s"],[/рол|суш|сет/,/$^/,"srik"],[/куриц|курин|чикен|тауык/,/кур|чикен|chicken|цезар|крыл|нагг|микки|kids|рамен|удон|хоку|жаренн|тепл|комбо [1-5]|7 сет|zari|zupi/i,""],[/говя|мяс|сиыр|ет /,/говя|гов|теля|баран|гамбург|чизбург|манты|лагман|оджах|медальон|пельмен|пепперони|ветчин|куырдак/i,""],[/пицц/,/пицц|комбо|kids|7 сет|zari|zupi/i,"peioq"],[/остр|ащы/,/том ям|халап|острый/i,""],[/сыр|ирим/,/сыр|пицц|хачап|чиз|филадельф|пармез|калифорн|комбо|сет /i,""],[/суп|сорп/,/$^/,"u"],[/бургер/,/бургер/i,"b"],[/донер|шаурм/,/донер/i,"d"],[/крыл/,/крыл|комбо [345]|7 сет|chicken/i,"w"],[/гриб/,/гриб/i,""]];
 function read(q,E,force){ /* понять сообщение; null — это обычный поиск блюда */
-  var t=fold(q),A={n:0,k:0,b:0,s:[],g:[],ex:[],ko:0},f,left;
+  var t=ppl(fold(q)),A={n:0,k:0,b:0,s:[],g:[],ex:[],ko:0},f,left;if(!force)A.req=parts(q);
   if(/ (?:не хочу жить|покончить с собой|суицид\S*|убить себя|хочу умереть)(?= )/.test(t))return{help:1};
   /* вопросы не про выбор еды — мимо */
   if(/ (?:аллерг|заброн|брон|скидк|женилдик|промо|вернут|возврат|жалоб|опозда|шагым|ваканс|устроит|официант|курьер|торт |торты|стульч|аниматор|площадк|вмеща|парковк|адрес|мекенжай|график|номер|телефон|устел|кальян|алкогол|забыл|потерял)/.test(t)||/ (?:стол|столик|место) (?:на|для)/.test(t)||/ (?:когда|почему|до скольки|во сколько|где|сколько (?!стоит))/.test(t)&&!/ (?:сколько|чего) (?:взять|заказать)/.test(t)||/работ\S* (?:у вас|поваром)|ищу работу/.test(t))return null;
   t=t.replace(/ \d{1,2} (?:лет|года|год|жас\S*)(?= )/g," ").replace(/ \d{1,3} (?:минут\S*|мин|час\S*|шт|штук\S*|см|л|мл)(?= )/g," ");
-  var m=money(t);A.b=m.v;t=m.t;var hit=0;
+  var m=money(t);A.b=m.v;t=m.t;var hit=A.req?1:0;
   function cut(x){t=t.replace(x," ").replace(/ +/g," ")}
   if(m.v&&/ (?:есть|у меня|у нас|бюджет\S*|осталось|осталась|наскреб\S*|имеется|денег|деньги|акшам) /.test(fold(q)))hit=1;
   /* чего не надо */
   while(f=/ (?:без|кроме|только не|не хочу|не люблю|не ем|не надо) ([а-я]+)(?= )/.exec(t)){if(/^(есть|кушать|готов|знаю|жить)/.test(f[1]))break;if(!/^(лук|разниц|денег|бабл|бабок|суеты)/.test(f[1]))A.ex.push(f[1]);else if(!/^лук/.test(f[1]))break;cut(f[0])}
   while(f=/ ([а-я]+)(?:сыз|сиз)(?= )/.exec(t)){if(!/^(ет|балык|тауык|пияз)$/.test(f[1]))break;A.ex.push(f[1]+" ");cut(f[0])}
+  if(f=/ (?:я |мы )?(?:не ем|не люблю|не кушаю|не переношу) ([а-я]+)(?= )/.exec(" "+fold(q))){if(EXC.some(function(e){return e[0].test(f[1]+" ")}))hit=1}
+  while(f=/ ([а-я]+)(?:ты|ди|ти)? (?:жемейм\S*|жеймейм\S*|унатпайм\S*|болмасын|керек емес)(?= )/.exec(t)){if(!/^(?:балык|ет|тауык|сыр|иримшик|пияз|гриб)/.test(f[1]))break;A.ex.push(f[1]+" ");hit=1;cut(f[0])}
   if(f=/ (?:вегетариан\S*|веган\S*|постн\S*|в пост)(?= )/.exec(t)){A.ex.push("мясо","рыба","курица");A.veg=1;cut(f[0])}
   if(A.ex.some(function(x){return/^мяс|^ет /.test(x)})){A.ex.push("рыба","курица");A.veg=1}
   /* дети */
@@ -534,7 +566,7 @@ function read(q,E,force){ /* понять сообщение; null — это о
     if(s.rs&&(f=new RegExp("(?:^| )(?:"+s.rs.source.replace(/\\s/g," ?")+")(?= |$)").exec(t))&&f[0].trim()){ok=1;f[0].trim().split(" ").forEach(function(x){used[x]=1})}
     tk.forEach(function(x){if(s.w.some(function(w){
       if(x.indexOf(w)===0&&(w.length>3||x.length<w.length+4))return true;
-      if(w.length<6||x.length<w.length-1||x[0]!==w[0]&&x.slice(0,2)!==w.slice(1,3))return false;
+      if(w.length<6||/^девушк|^подру|^кушать/.test(x)||x.length<w.length-1||x[0]!==w[0]&&x.slice(0,2)!==w.slice(1,3))return false;
       var mx=w.length>8?2:1;if(Math.min(dist(x.slice(0,w.length),w,mx),dist(x.slice(0,w.length+1),w,mx),dist(x.slice(0,w.length-1),w,mx))>mx)return false;
       var z=E&&E.find(x),y=GE&&GE.find(x);return!(z&&z.full&&z.tier===0||y&&y.full&&y.tier===0)})){ok=1;used[x]=1}});
     if(ok)A.s.push(s)});
@@ -545,6 +577,7 @@ function read(q,E,force){ /* понять сообщение; null — это о
   A.per=m.per||/ (?:с|на|за) (?:человека|каждого|каждую|носа|одного|чел|рыла) | каждый | адамга | (?:скид|скин)\S* (?:\S+ )?по \d/.test(fold(q))?1:0;
   if(!hit&&!A.s.length&&!force){if(!A.cheap)return null;A.s.push(CHP);A.soft=1}
   A.rest=t.trim().split(" ").filter(function(x){return x&&!used[x]&&x.length>2&&!/^(хоч\S*|хот\S*|нам|мне|нас|мы|для|или|что|чтобы|чтоб|это|еще|очень|просто|можно|надо|нужно|какой|какую|какие|какое|нибудь|либо|там|тут|есть|поесть|покушать|кушать|взять|заказать|закажу|возьму|будет|будем|придут|придет|вкусн\S*|пожалуйста|плиз|привет|здравствуйте|салем|салам|сегодня|завтра|вечер\S*|утр\S*|меня|мой|моя|моей|моему|самое|самый|самую|дай|дайте|давай|сделай|человек\S*|люд\S*|всех|всем|все|один|одна|лучше|штук|наш\S*|праздник\S*|набор\S*|бюджет\S*|осталось|имеется|отметить|отмечаем|отмечать|стол|меню|блюд\S*|еда|еду|еды|керек|тамак\S*|бир|бирдене\S*|нарсе|бар|ушин|мен|биз|бизге|маган|тенге|тысяч\S*|что|то|чего|такое|как|под|про|нет|да|ну|же|маленьк\S*|девушк\S*|парн\S*|муж\S*|жен\S*|мам\S*|пап\S*|for|the|and|with|what|should|eat|food|something|please)$/.test(x)}).join(" ");
+  if(A.req){A.rest="";A.s=A.s.filter(function(x){return!/^(rec|hungry|cheap|dinner)$/.test(x.k)})}
   A.ex.length&&A.ex.forEach(function(x){EXC.forEach(function(e){e[0].test(x)&&A.g.push(e)})});
   return A
 }
@@ -581,21 +614,23 @@ function advise(q,M,A0){
   function score(K,N){var s=0;want.forEach(function(w){if(K.g.indexOf(w[0])>=0){s+=w[1];if(w[0]!=="a")K.ok=1}});if(K.g==="z")s-=3;if(!want.length)s+=K.g.indexOf("a")>=0?2:0;
     if(f)s+=K.l.some(function(p){return pref[p.i.id]})?7+K.l.filter(function(p){return pref[p.i.id]}).length/K.l.length*2:0;
     if(cheap)s-=K.sum/1500/Math.max(N,1);if(B)s+=2*K.sum/B;else if(!cheap&&N>1&&K.sum>=7000)s+=.4;return s}
-  function pool(N){var L=[];TP.forEach(function(t){if(t.n!==N)return;if(t.g.indexOf("j")>=0&&t.t==="j"&&!A.s.some(function(s){return s.k==="work"}))return;var K=kit(S,t,A);if(K){K.s=score(K,N);if(!(B&&sm&&K.sum>B))L.push(K)}});
+  function pool(N){var L=[];mixes(S,N,A).forEach(function(K){K.s=score(K,N)+K.o+(A.req?20:0);if(!(B&&sm&&K.sum>B))L.push(K)});if(!(A.req&&(A.req.x||Object.keys(A.req.c).length)))TP.forEach(function(t){if(t.n!==N)return;if(t.g.indexOf("j")>=0&&t.t==="j"&&!A.s.some(function(s){return s.k==="work"}))return;var K=kit(S,t,A);if(K){K.s=score(K,N);if(!(B&&sm&&K.sum>B))L.push(K)}});
     /* под повод подходит не всё: больному донер не советуем */
     var ok=L.filter(function(K){return K.ok});if(want.some(function(w){return w[0]!=="a"})&&ok.length>1&&!B)L=ok;
     return L.sort(function(a,b){return b.s-a.s})}
-  function merge(a){var x={t:a[0].t,g:a[0].g,n:0,l:[],sum:0,s:0},by={};a.forEach(function(K){x.n+=K.n;x.sum+=K.sum;x.s+=K.s/a.length;if(K.t!==x.t)x.t="m";K.l.forEach(function(p){var k=p.i.id+(p.m?p.m.l:"");if(by[k])by[k].q+=p.q;else{by[k]={i:p.i,m:p.m,q:p.q,p:p.p};x.l.push(by[k])}})});return x}
-  function adults(N){if(N<=6)return pool(N);
+  function merge(a){var x={t:a[0].t,g:a[0].g,n:0,l:[],sum:0,s:0,bx:a.every(function(K){return K.bx})?1:0},by={};a.forEach(function(K){x.n+=K.n;x.sum+=K.sum;x.s+=K.s/a.length;if(K.t!==x.t)x.t="m";K.l.forEach(function(p){var k=p.i.id+(p.m?p.m.l:"");if(by[k])by[k].q+=p.q;else{by[k]={i:p.i,m:p.m,q:p.q,p:p.p};x.l.push(by[k])}})});return x}
+  function adults(N){if(N<=6||A.req&&(A.req.x||Object.keys(A.req.c).length))return pool(N);
     var z=[],r=N;while(r>0){var k=Math.min(6,r);if(r-k===1)k--;z.push(k);r-=k}
     var P=z.map(pool),L=[],c=Math.max.apply(null,P.map(function(x){return x.length}));if(!P.every(function(x){return x.length}))return[];
-    for(var i=0;i<c;i++)L.push(merge(P.map(function(x){return x[i%x.length]})));return L}
+    for(var i=0;i<c;i++)L.push(merge(P.map(function(x){return x[i%x.length]})));
+    L=L.filter(function(K){return!K.l.some(function(p){return p.q>N*.7})});L=mixes(S,N,A).map(function(K){K.s=score(K,N)+K.o;return K}).concat(L);return L.sort(function(a,b){return b.s-a.s})}
   function kids(k){return[{t:"c",x:"ki*"+k},{t:"c3",x:"mk*"+k+"+ds*"+k},{t:"c2",x:"pm*"+Math.ceil(k/3)+"+"+(k<3?"n6":"n12*"+Math.ceil(k/5))+"+ds*"+k},{t:"c2",x:"pz*"+Math.ceil(k/3)+"+fr*"+Math.ceil(k/3)+"+ds*"+k}].map(function(t){t.n=k;return kit(S,t,A)}).filter(Boolean)}
   var N=n||(s0?A.s.filter(function(s){return s.n}).map(function(s){return s.n})[0]:0)||0;
   if(A.k&&!ko&&!n)N=A.s.some(function(s){return s.k==="family"||s.k==="date"})?2:N||1;
-  if(ko){var ck=A.s.some(function(s){return s.k==="bday"})&&A.k<3?5:A.k;A.k=ck;out=kids(ck);N=0}
-  else if(!N){sm=1;var PP=[1,2,4].map(pool),j;sm=0;for(j=0;j<3;j++){var tr=[];PP.forEach(function(L){var z=L.filter(function(K){return out.indexOf(K)<0&&K.g!=="z"&&tr.indexOf(K.t)<0})[0]||L.filter(function(K){return out.indexOf(K)<0})[0];if(z){out.push(z);tr.push(z.t)}})}}
-  else{out=adults(N);if(A.k){var kd=kids(A.k).slice(0,1)[0];if(kd)out=out.map(function(K){var t=K.t,z=merge([K,kd]);z.t=t;z.n=N;z.s=K.s;return z})}}
+  if(A.req&&A.req.x){N=n||0;out=pool(N||0);out.forEach(function(K){K.n=N})}
+  else if(ko){var ck=A.s.some(function(s){return s.k==="bday"})&&A.k<3?5:A.k;A.k=ck;out=kids(ck);N=0}
+  else if(!N){sm=1;var PP=(A.req?[2,4,6]:[1,2,4]).map(pool),j;sm=0;for(j=0;j<3;j++){var tr=[];PP.forEach(function(L){var z=L.filter(function(K){return out.indexOf(K)<0&&K.g!=="z"&&tr.indexOf(K.t)<0})[0]||L.filter(function(K){return out.indexOf(K)<0})[0];if(z){out.push(z);tr.push(z.t)}})}}
+  else{out=adults(N);if(A.k){var kd=kids(A.k).slice(0,1)[0];if(kd)out=out.map(function(K){if(K.bx)return K;var t=K.t,z=merge([K,kd]);z.t=t;z.n=N;z.s=K.s;return z})}}
   if(B){var fit=out.filter(function(K){return K.sum<=B});
     if(!fit.length){note=1;var all=[];for(var k=Math.max(Math.min(N||2,6),1);k>0;k--)pool(k).forEach(function(K){K.sum<=B&&all.push(K)});
       fit=all.sort(function(a,b){return b.n-a.n||b.sum-a.sum}).slice(0,6);if(!fit.length){note=2;fit=pool(1).sort(function(a,b){return a.sum-b.sum}).slice(0,3)}}
@@ -608,13 +643,105 @@ function advise(q,M,A0){
   /* в первой тройке — разная еда, дальше остальное */
   if(N&&!note){var a=[],b=[],sn={};out.forEach(function(K){if(!sn[K.t]&&a.length<3){sn[K.t]=1;a.push(K)}else b.push(K)});out=a.concat(b)}
   if(A.skip){var sk=A.skip%Math.max(out.length,1);out=out.slice(sk).concat(out.slice(0,sk))}
-  return{A:A,l:out.slice(0,9),n:N,k:A.k,b:B,note:note,mix:!N&&!ko,key:(A.s[0]||{k:A.k?"kids":"n"}).k,
-    t:A.s.length?A.s[0].t:ko||A.k&&!n?["Детям","Балаларға"]:N>6?["На большую компанию","Үлкен компанияға"]:SC[SC.length-1].t,food:f,rest:A.rest}
+  var sk={};out=out.filter(function(K){var y=K.l.map(function(p){return p.i.id+(p.m?p.m.l:"")+"x"+p.q}).sort().join();return sk[y]?0:sk[y]=1});
+  return{A:A,l:out.slice(0,12),n:N,k:A.k,b:B,note:note,mix:!N&&!ko&&!(A.req&&A.req.x),key:(A.s[0]||{k:A.req?"mix":A.k?"kids":"n"}).k,
+    t:A.req&&!A.s.length?A.req.x?["Собрали, как просили","Айтқаныңыздай жинадық"]:["Собрали под вас","Сізге арнап жинадық"]:ko&&!A.s.some(function(s){return s.k==="bday"})?["Детям","Балаларға"]:A.s.length?A.s[0].t:ko||A.k&&!n?["Детям","Балаларға"]:N>6?["На большую компанию","Үлкен компанияға"]:SC[SC.length-1].t,food:f,rest:A.rest}
 }
+/* ---------- сборщик ---------- */
+/* пицца + запечённые + жареные + холодные роллы + крылышки, детям фри и наггетсы, сверху кола.
+   Формы на 1–10 человек, состав каждый раз из живого меню: чего нет или просили не класть, заменяем соседним. */
+var BX={p:["Пицца Пепперони","Пицца Моцарелла","Пицца BBQ","Пицца Маргарита","Пицца Seven Time's","Пицца Цезарь","Пицца Кон Карне","Пицца Филадельфия"],
+b:["Поцелуй Гейши 10шт","Цезарь Запечённый 10шт","Мексика 10шт","Запеченный Вулкан 10шт","Канада 10шт"],
+f:["Чикен Темпура 10шт","Сяке Темпура 10шт","Цезарь Темпура 10шт","Кани Темпура 10шт","Эби темпура 10шт","Унаги Темпура 10шт"],
+c:["Филадельфия на выбор 10шт#оригинал","Калифорния на выбор 10шт#с лососем","Филадельфия на выбор 10шт#с огурцом","Ролл Лосось 10шт","Калифорния на выбор 10шт#с крабом","Филадельфия на выбор 10шт#с крабом","Ролл Угорь 10шт","Ролл Краб 10шт","Ролл Огурец 10шт"],
+w:["Куриные крылышки"],n:["Наггетсы"],r:["Фри","По деревенски"],k:["Coca-Cola / Fanta / Sprite#Кола 1л","Coca-Cola / Fanta / Sprite#Фанта 1л","Fuse Tea"],o:["Coca-Cola / Fanta / Sprite#Кола 0,5","Bon Aqua"],j:["Детский сок Piko"]},
+BC={p:["Пицца","Пицца"],b:["Запечённые роллы","Пісірілген роллдар"],f:["Жареные роллы","Қуырылған роллдар"],c:["Холодные роллы","Салқын роллдар"],x:["К столу","Қосымша"]},
+SH={1:"b1r1o1 f1r1o1 c1n6o1 b1w6o1",2:"p1b1k1 p1f1r1k1 b1f1r1k1 p1w12k1 b1c1k1 p1c1k1 b1f1w6k1",3:"p1b1f1k1 p1b1w12k1 b1f1c1r1k1 p1f1c1r1k1 p1b1c1k1",4:"p1b1f1c1r1k1 p1b1f1w12k1 p2b1f1k1 p2b1w12r1k1 b2f1c1w12k1",
+5:"p2b1f1c1w12k1 p1b2f1c1w12k1 p2b1f1w12r1k2 p2b1f1c1r1k2",6:"p2b2f1c1w12k2 p2b1f1c1w18r1k2 p3b1f1c1r1k2 b3f2c1w18k2",7:"p2b2f1c1w18r2k2 p3b2f1c1w12k2 p2b2f2c1w12r1k2",8:"p3b2f1c1w18r2k2 p3b2f2c1w18k2 p2b3f2c1w18r2k2",9:"p3b2f2c1w18r2k3 p3b3f2c1w18r1k3",10:"p3b3f2c2w18r2k3 p4b2f2c1w30r2k3"};
+function shp(s){var o={};s.replace(/([a-z])(\d+)/g,function(m,a,b){o[a]=+b});return o}
+function shapes(N){if(SH[N])return SH[N].split(" ").map(shp);var r=Math.round;
+  return[{p:r(N*.33),b:r(N*.28),f:r(N*.2),c:r(N*.15),w:r(N*2/6)*6,r:r(N/5),k:Math.ceil(N/4)},{p:r(N*.42),b:r(N*.2),f:r(N*.2),c:r(N*.12),w:r(N*2.6/6)*6,r:r(N/5),k:Math.ceil(N/4)}]}
+function spread(m,ty){var o={};for(var i=0;i<m;i++){var c=ty[i%ty.length];o[c]=(o[c]||0)+1}return o}
+/* гость назвал, что хочет, но не сказал сколько: считаем на N человек */
+function alloc(R,N){var c=R.c,o={},ty=["b","f","c"].filter(function(x){return c[x]}),ro=ty.length||c.R,p=c.p,w=c.w,m;
+  if(!p&&!ro){if(w){o.w=Math.ceil(N*6/6)*6;o.r=Math.ceil(N/2);o.k=Math.ceil(N/4);return o}return null}
+  if(p)o.p=Math.max(1,ro?Math.round(N*.35):Math.ceil(N/2));
+  if(ro){m=Math.max(ty.length,p?Math.round(N*(w?.6:.7)):Math.ceil(N*(w?.9:1.2)),1);var s=spread(m,ty.length?ty:["b","f","c","b"]);for(var k in s)o[k]=s[k]}
+  if(w)o.w=Math.max(6,Math.round(N*2.4/6)*6);if(c.r)o.r=Math.ceil(N/4);if(c.n)o.n=6*Math.ceil(N/4);if(N===1)o.o=1;else o.k=Math.ceil(N/4);return o}
+var PK={w:[18,12,6],n:[12,9,6]};
+function bpool(S,A){var P={};Object.keys(BX).forEach(function(c){P[c]=BX[c].filter(function(n){
+    if(c==="w"||c==="n")return part(S,n+"#6шт")&&!A.g.some(function(e){return e[1].test(n)||c==="w"&&e[2].indexOf("w")>=0});
+    var p=part(S,n);if(!p)return false;if(c!=="p"&&c!=="b"&&c!=="f"&&c!=="c")return true;
+    var d=p.i.name+" "+(p.i.desc||"");if(c==="c"&&/крабом/.test(n))d=d.replace(/лосось/gi,"краб");if(c==="c"&&/огурцом/.test(n)&&!/лосос|рыб/.test(A.ex.join(" ")))d+="";
+    return!A.g.some(function(e){return e[1].test(d)||(c==="p"?e[2]==="peioq":e[2]==="srik")})});
+    if(A.cheap&&"pbfc".indexOf(c)>=0)P[c].sort(function(a,b){return part(S,a).p-part(S,b).p})});
+  (A.req&&A.req.fix||[]).forEach(function(f){var i=P[f[0]].indexOf(f[1]);if(i>0){P[f[0]].splice(i,1);P[f[0]].unshift(f[1])}});return P}
+function bkit(S,P,s,v,A){ /* одна форма, вариант v → набор */
+  var o={},x=[],c,k;for(c in s)o[c]=s[c];
+  ["b","f","c","b","f"].forEach(function(c,i,a){if(o[c]&&!P[c].length){var t=["b","f","c"].filter(function(y){return P[y].length})[0];if(t)o[t]=(o[t]||0)+o[c];else if(P.p.length)o.p=(o.p||0)+Math.ceil(o[c]/2);o[c]=0}});
+  if(o.p&&!P.p.length){var t=["b","f","c"].filter(function(y){return P[y].length});if(!t.length)return null;var sp=spread(o.p,t);for(k in sp)o[k]=(o[k]||0)+sp[k];o.p=0}
+  if(o.w&&!P.w.length){o.n=(o.n||0)+(P.n.length?Math.min(12,o.w):0);o.w=0}
+  if(o.n&&!P.n.length)o.n=0;
+  var fx={};(A.req&&A.req.fix||[]).forEach(function(f){fx[f[0]]=(fx[f[0]]||0)+1});
+  ["p","b","f","c"].forEach(function(c,ci){var L=P[c],off=[v,v,v*2+(v>2?1:0),v][ci],h=Math.min(fx[c]||0,L.length);for(var j=0;j<(o[c]||0);j++)x.push(j<h?L[j]:L.length>h?L[h+(off+j-h)%(L.length-h)]:L[j%L.length])});
+  ["w","n"].forEach(function(c){var q=o[c]||0;while(q>0){var z=PK[c].filter(function(y){return y<=q})[0]||PK[c][PK[c].length-1];x.push(P[c][0]+"#"+z+"шт");q-=z}});
+  ["r","k","o","j"].forEach(function(c){for(var j=0;j<(o[c]||0);j++)P[c].length&&x.push(P[c][c==="k"?Math.min(j,P.k.length-1)%2:0])});
+  if(!x.length)return null;
+  var ro=(o.b||0)+(o.f||0)+(o.c||0),t2=o.p&&ro&&o.w?"x":o.p&&ro?"i":o.p&&o.w?"e":ro&&o.w?"k":ro?"r":o.p?"p":o.w?"w":"n",K=kit(S,{t:t2,n:0,x:x.join("+")},null);
+  if(!K)return null;K.bx=1;K.ro=ro;return K}
+function mixes(S,N,A){if(A.add)A.add=Object.keys(A.add).length?A.add:0;
+  var P=bpool(S,A),L=[],seen={},R=A.req,F;
+  if(!P.p.length&&!P.b.length&&!P.f.length&&!P.c.length)return[];
+  if(R&&R.x)F=[R.c];else if(R&&Object.keys(R.c).length){var al=alloc(R,N);F=al?[al]:[]}else F=shapes(N);
+  if(!R&&A.b&&N>2)F=F.concat(shapes(N-1));
+  for(var v=0;v<(F.length===1?10:5);v++)F.forEach(function(s,i){var z={},c;for(c in s)z[c]=s[c];
+    if(A.add)for(c in A.add){if(c==="R"){z.b=(z.b||0)+1}else z[c]=(z[c]||0)+(c==="w"?12:c==="n"?9:1)}
+    if(A.k&&(A.n||!A.ko)&&!(R&&R.x)){z.n=(z.n||0)+(A.k<2?6:A.k<3?9:12*Math.ceil(A.k/4));z.r=(z.r||0)+Math.ceil(A.k/2);z.j=A.k}
+    var K=bkit(S,P,z,v,A);if(!K)return;var k=K.l.map(function(p){return p.i.id+(p.m?p.m.l:"")+p.q}).sort().join();if(seen[k])return;seen[k]=1;
+    K.n=N;K.g="a"+(N>2?"myfh":N===2?(K.t==="x"||K.t==="e"?"mh":"f"):"")+(z.p?"p":"")+(z.w?"w":"")+(K.ro?"s":"")+(N===2&&!z.w&&K.ro?"x":"");K.o=-(v*.3+i*.06)+(N>2?1:0);L.push(K)});
+  return L}
+/* что гость перечислил: «2 пиццы, 2 запечённых ролла, 1 жареный и 1 холодный, крылышки, фри» */
+var PT=[["p",/^(?:пиц+\S*|питс\S*|питц\S*|писс[аыу])$/],["R",/^(?:рол+[аыуоеди]?\S*|суш\S*)$/],["b",/^(?:запеч\S*|запек\S*|тепл\S*|писирилген|писирген)$/],["f",/^(?:жарен\S*|поджарен\S*|темпур\S*|куырылган|куырган)$/],["c",/^(?:холодн\S*|классическ\S*|суык|салкын)$/],["w",/^(?:крыл\S*|канат\S*)$/],["n",/^наг+[еи]т\S*$/],["r",/^(?:фри|картош\S*|картоп\S*|картофел\S*)$/],["k",/^(?:кол[аыуоей]|колой|кока|кокакол\S*|лимонад\S*|напит\S*|сусын\S*|газировк\S*|попить|запить|запивать|фант[ауы])$/]],
+ PF=/^(?:собер\S*|собра\S*|подбер\S*|подобр\S*|сделай\S*|состав\S*|набор\S*|комб\S*|микс\S*|ассорти|разн\S*|всяк\S*|хоч\S*|хотим|хотел\S*|нуж\S*|надо|можно|дай\S*|давай\S*|закаж\S*|заказ\S*|взять|возьм\S*|буд\S*|и|с|со|на|для|а|я|нас|нам|мне|мы|меня|еще|плюс|чтобы|чтоб|было|чисто|потом|там|типа|типо|тип|по|шт|штук\S*|порц\S*|стол\S*|пожалуйста|плиз|керек|жина\S*|жасап|мен|жане|бер\S*|ушин|бизге|маган|литр\S*|л|вместе|сразу|все|всё|большой|один|одна|двое|трое|четверо|компани\S*|вечер\S*|ужин\S*|сегодня|чтото|что|то|из|или|вариант\S*|бы|мо[йяие]|свой|сам|твой|пару|пара|чуть|немного|людей|человек\S*|адам\S*|дети|детям|детей|если|есть|болса|балалар\S*|как|бля|сука|братан|брат|бро|чувак|слушай|короче|кароче|просто|обязательно|весь|примерно|какой|какие|лучше|посоветуй|порекомендуй|предложи|побольше|тагы|алайын|алсак|алу)$/,
+ PV=/ (?:собер\S*|собра\S*|подбер\S*|подобр\S*|составь\S*|состав(?:ить|им)|сделай\S*|жина\S*|жасап) /;
+function parts(q){
+  var t=fold(q).replace(/ кока кол\S*/g," кола ").replace(/ картошк\S* фри(?= )/g," фри "),n=0,raw=t;
+  if(/ (?:комбо|combo|сет|ланч) \d{1,2} |\d ?сет | без | кроме |[?].*сколько| (?:сколько|почему|какая|состав|входит|отлича\S*|вкуснее|или|алде|канша) /.test(t))return null;
+  t=money(t).t;[R1,R2,R3,R4].forEach(function(r){t=t.replace(r," ")});t=t.replace(RK," ").replace(/ +/g," ");
+  var w=t.trim().split(" ").filter(Boolean),c={},cn={},pend=0,fix=[],i,j,bad=0,num=0;
+  for(i=0;i<w.length;i++){var x=w[i],g=null,nn=/^\d{1,2}$/.test(x)?+x:x==="он"||x==="один"&&!/^(?:рол|запеч|жарен|холодн|тепл)/.test(w[i+1]||"")?0:NC[x]||0;
+    if(x==="пару"||x==="пара"){pend=2;continue}
+    if(nn){pend=nn;continue}
+    for(j=0;j<PT.length;j++)if(PT[j][1].test(x)){g=PT[j][0];break}
+    if(g){
+      if(g==="R"&&i&&/^[bfc]$/.test(c.L||"")&&c.Li>=i-2&&!pend){continue}
+      var k=pend;pend=0;if(!k&&/^\d{1,2}$/.test(w[i+1]||"")&&!PT.some(function(p){return p[1].test(w[i+2]||"")})){k=+w[i+1];i++}
+      c[g]=(c[g]||0)+(k||0)||c[g]||0;if(k){cn[g]=1;num=1}c[g]=c[g]||0;c.L=g;c.Li=i;continue}
+    if(PF.test(x)||NW[x]){if(!/^(?:шт|штук\S*|порц\S*|на|с|и)$/.test(x)||NW[x])pend=pend;continue}
+    var hit=null;if(x.length>3)["p","b","f","c"].some(function(cl){return BX[cl].some(function(nm){if(words(nm.split("#")[0]).some(function(y){return y.length>3&&!/^(?:пиц|рол|темпур|запечен|выбор)/.test(y)&&(stem(y)===stem(norm(x))||y.length>5&&dist(y,norm(x),1)<=1)})){hit=[cl,nm];return 1}})});
+    if(!hit){bad=1;break}
+    fix.push(hit);var fk=pend||0;pend=0;c[hit[0]]=(c[hit[0]]||0)+(fk||1);if(fk>1)for(j=1;j<fk;j++)fix.push(hit);cn[hit[0]]=cn[hit[0]]||0;
+  }
+  delete c.L;delete c.Li;if(bad)return null;
+  var K=Object.keys(c),ad=["b","f","c"].filter(function(y){return y in c}),ro=ad.length||"R"in c,p="p"in c,ver=PV.test(raw),nou=/ (?:набор\S*|комб\S*|микс\S*|ассорти|сет\S*) /.test(raw),ppl=R2.test(raw)||R3.test(raw)||R4.test(raw)||/ (?:на|для) (?:компани|друз|вечер)/.test(raw)||RK.test(raw),gen=0;
+  if(!K.length)return ver&&(nou||/ (?:что нибудь|чтото|мне|нам|стол\S*|на|бир\S*) /.test(raw))?{c:{},x:0,fix:[]}:null;
+  ["p","b","f","c","R"].forEach(function(y){if(y in c)gen+=(c[y]||1)});gen-=fix.length;
+  if("R"in c&&ad.length){if(!c.R||ad.every(function(y){return c[y]}))delete c.R}
+  if(num&&(cn.p||cn.b||cn.f||cn.c||cn.R)){
+    if(gen<1||!(gen>1||K.length>1&&gen>=1&&(ad.length||p&&ro)))return null;if(!p&&!ro)return null;
+    var z={};K.forEach(function(y){if(y==="R"||!(y in c))return;z[y]=c[y]||1});
+    if("R"in c){var sp=spread(c.R||1,["b","f","c"]);for(var s in sp)z[s]=(z[s]||0)+sp[s]}
+    if("w"in c)z.w=c.w>4?Math.max(6,Math.ceil(c.w/6)*6):12*Math.max(1,c.w||1);if("n"in c)z.n=c.n>4?c.n:9*Math.max(1,c.n||1);
+    return{c:z,x:1,fix:fix}}
+  var ok=p&&ro||ad.length>1||(p||ro)&&(("w"in c)&&(ppl||ver||K.length>2)||ver||nou&&ppl)||ver&&K.length>1||ppl&&(p||ro)&&K.length>1;
+  if(!ok||fix.length&&gen<1)return null;
+  K=Object.keys(c);var o={};K.forEach(function(y){o[y]=1});return{c:o,x:0,fix:fix}}
+/* чего просят добавить к уже собранному: «и крылышки», «добавь фри» */
+function plus(t){var f=/^ (?:а |ну )?(?:и|еще|плюс|добав\S*|можно|тагы|кос\S*|с|со) (?:еще |и )?(.+) $/.exec(t);if(!f)return null;var o={},ok=f[1].split(" ").every(function(x){if(/^(?:и|мен|еще|пожалуйста|порци\S*|одну|один|\d)$/.test(x))return true;for(var j=0;j<PT.length;j++)if(PT[j][1].test(x)){o[PT[j][0]]=1;return true}return false});return ok&&Object.keys(o).length?o:null}
 /* ---------- разговор ---------- */
 /* ответы на вопросы берём из Seven Гид (одни и те же тексты), здесь — только как гости об этом спрашивают.
    «*» — любое окончание, «&» — должно быть и то и другое, порядок строк важен: сначала частное */
-function rx(p){return new RegExp(" (?:"+p.replace(/\.\./g,"\u0001").replace(/\*/g,"[^ ]*").replace(/\u0001/g,".*")+")(?= )")}
+function rx(p){return new RegExp(" (?:"+p.replace(/\.\./g,"\u0001").replace(/ \)\*/g," )\u0002").replace(/\*/g,"[^ ]*").replace(/\u0001/g,".*").replace(/\u0002/g,"*")+")(?= )")}
 var QA=`1-9=зач[ае]ган*|зашаган*
 1-15=wolt|вольт*|волт*|glovo|глово|яндекс*|чоко*
 6-2=блогер*|блоггер*|обзор|бартер*
@@ -632,6 +759,8 @@ var QA=`1-9=зач[ае]ган*|зашаган*
 5-1=карт* лоял*|лоял*
 5-10=скид*|женилдик*|бонус*|кэшб*|кешб*|кеш бэк*
 1-13=сдач*
+3-3=блюд* дня
+1-0=(?:достав*|привез*|довез*) ..(?:школ*|офис*|работу|садик*|больниц*|общаг*|общежит*|гостиниц*)
 1-12=подним*|до двер*|до кварти*|до подъезд*|есикке*
 1-14=почему|неге|привез*|жеткиз*|достав*&кофе|чай|чая|блин*|лимонад*|смузи|мохито|коктейл*
 1-17=остыл*|остывш*|холодн* (?:приех*|привез*|заказ*|еда)|(?:привезли|приехал*|приехала) ..холодн*|суып кал*
@@ -643,6 +772,13 @@ var QA=`1-9=зач[ае]ган*|зашаган*
 1-6=верн*|возвр*|кайтар*&деньг*|акша*
 4-9=не понрав*|невкусн*|не вкусн*|вернуть|верните|вернете|возврат*|кайтар*
 1-6=хамил*|пожалов*|жалоб*|шагым*|претенз*|перепут*|(?:привез*|приехал*|принес*) не т*|не то (?:привез*|положил*|блюд*)|недолож*|не долож*|не положил*|забыли полож*|не хватает|не привез*|опозда*|плохо* обслуж*|хамств*|хамят|хам|нахам*|груб*|обман*|обсчит*|испорч*|кешикт*
+1-1=жеткиз*&уакыт*|минут*|тез
+1-2=ночью|ночная|ночной|поздно|тунде|тунги&достав*|привез*|заказ*|жеткиз*
+3-4=(?:есть |у вас )*детск* (?:комнат*|площад*|зон*|угол*|игров*)|балалар (?:болмеси*|аланы*|ойын*)
+2-3=(?:хочу |хотим |можно )*(?:др|день рождения|днюху) у вас
+1-17=(?:суык|сууып) (?:кел*|болып*|екен)|остывш*
+0-2=колма кол|толеу*|толейм*|толем*
+1-0=(?:до |в )(?:[0-9]+ )?(?:мкр*|микрорайон*|мик) ..(?:довез*|привез*|достав*)|(?:достав*|привез*|довез*) ..(?:мкр*|микрорайон*)
 1-0=стои*|цен*|почем|платн*|бесплатн*|тегин*|акылы|канша|сколько достав*&достав*|привез*|жеткиз*|курьер*
 1-2=до скольк*|до какого|кашанга|нешеге&заказ*|достав*|прин*|жеткиз*
 1-1=сколько|долго|быстро|когда|кашан|как скоро|канша уакыт*|время&ждать|привез*|достав*|везете|везут|жеткиз*|приед*
@@ -660,7 +796,7 @@ var QA=`1-9=зач[ае]ган*|зашаган*
 4-5=соев*|имбир*|васаб*|прибор*|вилк*|салфетк*|палочк*&бесплат*|клад*|полож*|дают|идет|идут|входит|входят|тегин|доплат*
 4-5=прибор*
 4-10=на фото|от фото|на картинк*
-3-3=ланч*&когда|врем*|скольк*|кашан|какой
+3-3=блюд* дня|ланч*&когда|врем*|скольк*|кашан|какой
 3-2=завтрак*&где|когда|врем*|скольк*|кайда|кашан
 2-14=свобод* (?:мест*|стол*)|есть (?:ли )?мест*|бос орын*|очеред*
 3-10=приват*|кабин*|вип|vip|ширм*|уедин*|отдельн* (?:комнат*|зал*|мест*|стол*)
@@ -677,7 +813,7 @@ var QA=`1-9=зач[ае]ган*|зашаган*
 3-15=пересест*
 2-6=сво* торт*|принест* торт*|торт* ..принес*
 3-14=сво* (?:еда|еду|едой|еды|напит*)|со своим
-2-16=торт*
+2-16=торт|торт[аыиоу]*|торты*|тортик*
 3-13=покур*|курит*|курят|кальян*|собак*|кошк*|питом*|животн*|алкогол*|пиво|пива|вино|водк*|виски|шампан*|коньяк*|вейп*|сигарет*|арак
 3-7=забыл*|потерял*|забыт*|умытт*|умыты*|жогалт*
 2-17=музык*|песн*
@@ -695,9 +831,22 @@ var QA=`1-9=зач[ае]ган*|зашаган*
 /* свои ответы: то, что зависит от минуты, корзины и прошлых заказов */
 var OWN=`broken=(?:сайт*|корзин*|кнопк*|промокод*|купон*|страниц*|приложен*|меню) ..не (?:работ*|откр*|груз*|нажим*|добав*|примен*|принима*|проход*)|не (?:могу|получается|выходит|дает) ..(?:оформ*|заказать|добав*|оплат*|отправ*|нажат*|ввест*)|(?:завис*|глючит|лагает|ошибк* выда*)|сайт* ..(?:завис*|глюч*|лага*|тормоз*)|жумыс истемей*|ашылмай*
 note=домофон*|не звон*|без звонка|оставь* (?:у|под|возле)|(?:адрес* ..(?:неправильн*|не тот|неверн*|поменя*|измен*|ошиб*))|(?:поменя*|измен*|ошиб*|неправильн*|не тот) ..адрес*|(?:можно|нужен|дадите|будет) ..чек|чек (?:нужен|можно|дадите)|подогре*|разогре*|побыстрее привез*|комментар*|пожелан*
+sleep=(?:вы |ты |там |уже |повара |шеф |кухня |все )+(?:спите|спят|спит|спишь|уснули|уснул)|спите|разбуд* ..(?:повар*|кухн*|шеф*|всех)|(?:повар*|кухн*) ..(?:спят|спит|спите)|аспаз* ..уйыкта*|уйыктап (?:жатыр*|калды*)*|уйыктадын*
+now=(?:можно|могу|успею|еще можно) (?:ли )?(?:сейчас |еще )?(?:заказать|оформить)(?: сейчас| еще| сегодня)?|заказ* ..(?:принимаете|берете)|принимаете ..заказ*|(?:прямо |еще )?сейчас (?:привез*|достав*|можно)|казир (?:тапсырыс*|жеткиз*)|тапсырыс ..(?:кабылдай*|аласыз*)
+toilet=туалет*|уборн*|wc|дарет*|ажетхана*
+scam=мошенник*|мошенни*|развод|кидал*|лохотрон*|обманщик*|алаяк*
+debt=в долг|в кредит без*|запиши на меня|карызга
+gratis=(?:дайте|дай|можно|хочу|накорм*|угост*) ..(?:бесплатно|даром|на халяву|халявы)|халяв*|на халяву|угости* меня|тегин (?:тамак*|бер*)
+fast=(?:что |самое )*(?:быстрое*|быстрее всего|быстрее готов*|быстро готов*)|очень срочно|срочно|(?:привез*|достав*) (?:быстрее|побыстрее|срочно)|побыстрее (?:привез*|можно)|за (?:10|15|20|30|40) минут ..(?:привез*|достав*|успе*)|тез жеткиз*|тезирек
+count=сколько (?:у вас )?(?:всего )?(?:блюд|позиций|роллов всего|видов *)|канша тагам*
+far=(?:достав*|привез*|довез*|жеткиз*) ..(?:деркул*|деречин*|желаев*|мичурин*|круглоозер*|подстепн*|теректи*|аксай*|серебряков*|за город*|поселок*|поселк*|село|дач*|аул*|пригород*|район*)
+fresh=(?:рол*|суши*) ..свеж*|(?:свеж*|не тухл*|несвеж*) ..(?:рыб*|мяс*|продукт*|еда|все|у вас|роллы)|(?:рыба|мясо|продукты|еда) ..свеж*|когда (?:это )?приготов*|балгын*
+bone=(?:без кост*|бескостн*|суйексиз)
+today=как* сегодня (?:день|число|дата)*|как* (?:день|число) сегодня|сегодня как* (?:день|число)|бугин (?:кандай кун|кай кун|неше)*
 grief=траур*|похорон*|поминк*|умер|умерла|соболезн*|кайтыс
 ill=отрав*|тошнит
-where=жду ..(?:час*|минут*|долго|уже)|уже ..(?:час*|минут*) ..(?:жду|ждем|нет)|(?:где|когда|скоро|кайда|почему) ..(?:заказ|заказа|заказы|курьер*|тапсырыс*)|(?:жду|ждем|ждать) ..(?:заказ*|курьер*|час|долго)|тапсырыс* ..кайда|сколько (?:еще|можно) ..ждать|заказ* (?:едет|еще|где|не прие*|не приш*)|статус*
+where=кешиг*|(?:еда|заказ) ..не (?:приехал*|привезли)|жду ..(?:час*|минут*|долго|уже)|уже ..(?:час*|минут*) ..(?:жду|ждем|нет)|(?:где|когда|скоро|кайда|почему) ..(?:заказ|заказа|заказы|курьер*|тапсырыс*)|(?:жду|ждем|ждать) ..(?:заказ*|курьер*|час|долго)|тапсырыс* ..кайда|сколько (?:еще|можно) ..ждать|заказ* (?:едет|еще|где|не прие*|не приш*)|статус*
+wish=то самое|вчерашн*|(?:то )?что (?:я )?(?:выбрал*|выбирал*|отложил*) ..|отложенн*|кешеги*|сактаган*
 last=как обычно|как всегда|повтор*|то ?же сам*|как в прошлый раз|прошл* заказ*|мо[ий] заказ*|последн* заказ*|что я заказ*|кайтала*|откен* тапсырыс*|менин тапсырыс*
 fill=(?:до|хватает до|добить до|добрать до) ..бесплатн*|что (?:еще |бы )?(?:добавить|докинуть|добрать)|что еще (?:взять|заказать)|тагы не ..
 cart=корзин*|себет*|сколько (?:с меня|получил*|вышло|итого)|итого|оформить|оформляй*
@@ -705,41 +854,66 @@ juice=морс*|квас|квасик|компот*|айран*|кумыс*|кы
 size=(?:сколько|канша) (?:штук*|шт|кусоч*|кусков|куска|грамм*|гр|см|сантиметр*|порци*) *|(?:какой|какая|какого|какие) ..(?:размер*|вес*|диаметр*|больш*)|размер*|диаметр*|граммовк*|на сколько (?:человек*|персон*|чел|людей)|канша адамга
 ready=(?:сколько|долго|быстро|когда|канша) ..(?:готов*|дайын*)
 call=номер*|телефон*|позвон*|ватсап*|вацап*|whats*|оператор*|менеджер*|администратор*|директор*|живо* человек*|связат*|контакт*|поддержк*|хабарлас*
+half=половин* ..половин*|пол на пол|напополам пицц*
+lact=(?:без ?)?лактоз*|безлактоз*|без молок*
 kcal=сколько бел*|белков сколько|калори*|ккал|бжу|кбжу
 insta=инст[аы]*|insta*|тикток*|tiktok|threads|тредс|телеграм*|telegram
 time=который час|сколько (?:сейчас )?времени|сагат канша|время сейчас
-open=(?:во сколько|до скольк*|со скольк*|с какого|кашан|нешеде|нешеден|нешеге) ..(?:работ*|откр*|закр*|аш*|жаб*|жум*|дейин)|часы работ*|график*|режим*|работаете|работает*|открыт*|открыв*|закрыт*|закрыв*|круглосут*|ашыксыз*|ашык па|жабык*|жумыс (?:уакыт*|кестес*|истей*)
-addr=адрес*|мекен жай*|мекенжай*|как (?:добраться|доехать|пройти|проехать)|где (?:вы|находи*|ресторан*|филиал*|ваш*)|находитесь|маршрут*|2 гис|кайдасыз*|кайда орнал*|филиал*|ближайш*|сколько ресторан*
+open=(?:во сколько|до скольк*|со скольк*|с какого|кашан|нешеде|нешеден|нешеге) ..(?:работ*|откр*|закр*|аш*|жаб*|жум*|дейин)|часы работ*|график*|режим*|работаете|работает*|открыт*|открыв*|закрыт*|закрыв*|неге жабык*|круглосут*|ашыксыз*|ашык па|жабык*|жумыс (?:уакыт*|кестес*|истей*)
+addr=адрес*|мекен жай*|мекенжай*|как (?:добраться|доехать|пройти|проехать)|(?:ты|вы) где|где (?:ты|вы|находи*|ресторан*|филиал*|ваш*)|находитесь|маршрут*|2 гис|кайдасыз*|кайда орнал*|филиал*|ближайш*|сколько ресторан*
 new=новинк*|что нового|новое меню|жана тагам*|сезонн*
 hot=жарко|освежит*|охладит*|пить хочу|хочу пить|жажда|ыстык болып|шолде*
 dear=(?:ну и|что за|охуе*|ебан*|бешен*|конск*|космич*) ..(?:цен*|ценник*)|ценник*|(?:почему|так|слишком|очень|че) дорог*|дорого|дороговато|цены (?:кусают*|высок*)|кымбат*
-menu=меню|все меню|мазир`.split("\n").map(function(l){var i=l.indexOf("=");return{id:l.slice(0,i),r:rx(l.slice(i+1))}});
+menu=(?:че |чо |что |какие |ваши |по )*(?:цены|ценам|расценки|прайс*)|меню|все меню|мазир`.split("\n").map(function(l){var i=l.indexOf("=");return{id:l.slice(0,i),r:rx(l.slice(i+1))}});
 /* болтовня: ключ = как пишут = ответы ru = ответы kk (через «/» — на выбор, после «>» — строкой ниже) */
-var ST=`bot=(?:ты|вы|это) (?:кто то |вообще |реально )?(?:бот|робот|человек|живой|живая|ии|настоящ*|программа|нейро*|гпт)|бот|робот|chat gpt|chatgpt|чат гпт|нейросет*|искусственн*|ии|сен (?:робот|бот|адам)*=Я программа, а не человек>Зато не сплю, не устаю и помню всё меню.=Мен адам емеспін, бағдарламамын>Бірақ ұйықтамаймын, шаршамаймын, мәзірді жатқа білемін.
+var ST=`bot=(?:ты|вы|это|сен) (?:кто то |вообще |реально |точно )?(?:бот|робот|человек|живой|живая|ии|настоящ*|программа|нейро*|гпт)|бот|робот|chat gpt|chatgpt|чат гпт|нейросет*|искусственн*|ии|(?:робот|бот|адам)(?:сын|сыз|пысын|пысыз)*(?: ба| бе)?|сен (?:робот|бот|адам)*=Я программа, а не человек>Зато не сплю, не устаю и помню всё меню.=Мен адам емеспін, бағдарламамын>Бірақ ұйықтамаймын, шаршамаймын, мәзірді жатқа білемін.
 who=(?:кто|что) (?:ты|вы|такой|это)*|ты кто|вы кто|как (?:тебя|вас) зовут|твое имя|представься|сен кимсин|атын ким|who are you=Я Seven Гид>Знаю всё меню и быстро считаю. Сам есть не умею, поэтому всё вкусное достаётся вам.=Мен Seven Гидпін>Бүкіл мәзірді білемін, тез есептеймін. Өзім жей алмаймын, сондықтан дәмдінің бәрі сізге.
 can=что (?:ты |вы )?(?:умеешь|умеете|можешь|знаешь)|помощь|помоги|help|хелп|не истей аласын|комек=Пишите как другу>Сколько вас, сколько денег, какое настроение. Можно сразу заказом: «2 донера и колу».=Досыңызға жазғандай жазыңыз>Нешеусіз, қанша ақша бар, көңіл күй қандай. Бірден тапсырыс та болады: «2 донер және кола».
 how=как (?:дела|ты|вы|жизнь|сам|настроение|поживае*|оно)|че как|чо как|калайсын|калайсыз|кал калай|калайсындар|how are you=Отлично, плита горячая/Хорошо. Будет ещё лучше, когда вы поедите=Жақсы. Сіз тамақтансаңыз, тіпті жақсы болады
-ny=(?:с )?(?:новым годом|наступивш*|праздник*|рождеством|8 марта|днем \S+)|поздравля*|жана жыл*|мереке* *|кутты болсын=Взаимно. Пусть стол будет полным=Өзара. Дастарқаныңыз мол болсын
+ny=(?:с )?(?:новым годом|наступивш*|праздник*|рождеством|8 марта|днем *)|поздравля*|жана жыл*|мереке* *|кутты болсын=Взаимно. Пусть стол будет полным=Өзара. Дастарқаныңыз мол болсын
 like=(?:тво* |ваш* )?любим* (?:блюд*|ед*|ролл*|пицц*)|что (?:ты |вы )?(?:сам |сама |сами )?(?:любишь|любите|ешь|едите)=Сам есть не умею. Но взял бы вот это=Өзім жей алмаймын. Бірақ мынаны алар едім
+doing=(?:а )?(?:что|че|чо) (?:ты |вы )?(?:сейчас )?делае*|чем (?:ты |вы )?занят*|не истеп (?:жатыр*|отыр*)*=Жду ваш заказ/Перечитываю меню. В сотый раз, и всё равно вкусно/Считаю, сколько роллов влезет в одного человека. Пока сбился=Тапсырысыңызды күтіп отырмын/Мәзірді жүзінші рет оқып отырмын. Бәрібір дәмді
+gender=(?:ты |вы )?(?:мальчик|девочка|парень|девушка|мужик|мужчина|женщина|баба|пацан) или (?:мальчик|девочка|парень|девушка|мужик|мужчина|женщина|баба|пацан)|(?:какого )?ты пола|сен (?:кызсын|улсын|кыз|ул|жигит)*=Я меню с характером=Мен мінезі бар мәзірмін
+marry=выйде* за меня*|(?:давай )?(?:женимся|поженимся)|женишься*|будь мо* (?:женой|мужем|девушкой|парнем)|маган тиесин*|уйленейик=Только если на свадьбе будут роллы=Тойда ролл болса ғана келісемін
+hate=(?:меня )?(?:бесишь|бесите|достал*|заебал*|надоел*|раздража*|выбесил*)(?: меня)?|ненавижу*|тебя ненавижу|жек корем*|мени (?:ашуландыр*|шаршаттын)=Бывает. Обычно это голод, давайте проверим/Понимаю. Давайте мириться едой=Болады. Көбіне бұл аштықтан, тексеріп көрейік
+meh=ну такое*|мда*|мде*|хм*|эх|ясн|ясненько|лан|пф*|капец|жесть|ужас|ну норм|так себе|эээ*|ээ|фу|фигня|не оч*|ничего особенного|онша емес*=Вижу, не впечатлил. Дайте ещё шанс: скажите, чего хочется/Суровый гость. Такие потом становятся постоянными=Ұнамаған сияқты. Тағы бір мүмкіндік беріңіз: не қалайсыз/Қатал қонақ екенсіз. Ондайлар кейін тұрақты қонаққа айналады
+yes=да|ага|угу|давай*|конечно|йа|ия|иа|йес|yes|yep|go|го|погнали|поехали|валяй|бастайык|ия болады|кеттик=Погнали=Кеттік
+no=нет|неа|не надо|не хочу|не буду|жок|жо|керек емес|no|nope=Понял, не настаиваю>Если передумаете, я тут. Идти мне всё равно некуда.=Түсіндім, қыстамаймын>Ойыңыз өзгерсе, осындамын. Бәрібір баратын жерім жоқ.
+sleepy=(?:хочу|хочется|охота) спать|спать хочу*|засыпаю|уйкым кел*|уйыктагым кел*=Сначала ужин, потом подушка. Порядок важен=Алдымен тамақ, сосын жастық. Тәртіп маңызды
+nope=ничего не хочу*|ничего не хочется|нет аппетита|не хочу (?:есть|кушать)|ештене (?:каламаймын|керек емес)|тамак ишким келмейди|тәбетим жок=Аппетит приходит во время еды. Мы проверяли=Тәбет тамақ ішкенде ашылады. Тексерілген
+tasty=(?:спасибо |большое |все )+вкусно(?: было)?|(?:все )?(?:было |очень )+(?:вкусно|классно|понравилось)|(?:вкусно|классно) было|все (?:очень )?(?:вкусно|понравилось)|мне (?:все )?понравилось|объел*|обожрал*|наел*|тойдым*|дамди (?:болды|екен)|ете дамди*=Кухня сейчас улыбается/Приятно. Значит, старались не зря=Ас үй қазір жымиып тұр/Жағымды екен. Демек, бекер тырыспаппыз
+miss=соскучил*|скучаю по (?:вам|тебе)|сагындым*=И мы. Особенно плита=Біз де. Әсіресе пеш
+song=(?:спой|песн*|спойте)|(?:расскажи |прочитай )?(?:стих*|рэп)|олен айт*|ан айт*=Ролл, пицца, кола, фри>Рифмы нет, зато сытно внутри.=Ролл, пицца, кола, фри>Ұйқасы жоқ, есесіне тойымды.
+tale=(?:расскажи )?(?:сказк*|историю)|ертеги айт*|ертеги=Жил-был голодный человек. Написал сюда. И стал сытым>Конец. Можно повторить.=Баяғыда бір аш адам болыпты. Осында жазыпты. Сосын тойыпты>Соңы. Қайталауға болады.
+riddle=(?:загадай )?загадк*|жумбак*=Круглая, горячая, исчезает за пять минут>Подсказка: её делят поровну, но последний кусок всегда спорный.=Дөңгелек, ыстық, бес минутта жоқ болады>Көмек: тең бөледі, бірақ соңғы тіліміне таласады.
+toss=(?:орел или решка|кинь монет*|брось монет*|монетк*|подбрось монет*|тиын таста*)=Выпала пицца/Выпали роллы/Монета встала на ребро. Берите и пиццу, и роллы=Пицца түсті/Роллдар түсті/Тиын қырынан тұрды. Пиццаны да, роллды да алыңыз
+luck=гороскоп*|предскаж* (?:будущее|мне)*|предсказан*|погадай*|мо* знак*|болжам*|жулдызнама*=Звёзды обещают сытный вечер/Вас ждёт встреча. С курьером=Жұлдыздар тойымды кеш болатынын айтып тұр/Сізді кездесу күтіп тұр. Курьермен
+secret=секрет*|пасхалк*|что ты скрываешь|купия*=Секрет один: сюда можно писать как другу=Құпия біреу: мұнда досыңызға жазғандай жаза аласыз
+lie=(?:ты )?(?:врешь|обманываешь|врете|пиздишь)|(?:ты )?(?:уверен*|серьезно|правда)(?: что ли)?|правда что ли|отирик*=Цены и состав беру прямо из меню. Остальное шучу=Баға мен құрамды мәзірден аламын. Қалғаны әзіл
+boss=кто (?:тут |здесь |у вас )?(?:главный|хозяин|владелец|шеф|директор)|басшы ким=Главная здесь кухня. Я только советую=Мұндағы басты нәрсе ас үй. Мен тек кеңес беремін
+same=(?:я )?тоже (?:хочу|люблю|хорошо)*|и я|мен де=Вот и договорились=Келістік
+sorry2=извини*|прости*|сорри*|sorry|кешир*=Всё хорошо. На голодных не обижаюсь=Бәрі жақсы. Аш адамға ренжімеймін
+wait=(?:подожди|щас|сейчас|секунд*|минутку|погоди|ща)|кут* тур*|бир минут*=Жду. Я никуда не тороплюсь=Күтемін. Асықпаймын
+bday2=у меня (?:сегодня |завтра )?(?:др|днюха)=Поздравляю. Имениннику скидка 5% и небольшой подарок>Скидка действует в сам день рождения, по документу.=Құттықтаймын. Туған күн иесіне 5% жеңілдік пен шағын сыйлық>Жеңілдік туған күннің өзінде, құжат бойынша.
 pal=(?:давай|будем|хочу) (?:дружить|друзьями*)|(?:будь|стань) моим другом=Давайте. Друзья кормят друг друга, начну я=Болсын. Достар бір-бірін тамақтандырады, мен бастайын
 made=кто (?:тебя|вас) (?:сделал|создал|придумал|написал)|ты чей=Меня сделал Seven Times>Чтобы вы меньше листали и быстрее ели.=Мені Seven Times жасады>Сіз аз парақтап, тез тамақтансын деп.
 wife=(?:женат*|замужем|холост*|есть (?:девушк*|парень|жена|муж))(?: ли)?=Я программа. Женат на меню=Мен бағдарламамын. Мәзірге үйленгенмін
 gpt=(?:лучше|умнее|круче) *(?:чем )?(?:chatgpt|chat gpt|гпт|чатгпт|алис*|сири|ии)*=В чём-то они умнее. Зато пиццу привезём мы=Олар кей жерде ақылдырақ. Бірақ пиццаны біз жеткіземіз
-thx=спасибо*|спс|благодар*|рахмет*|thanks|thank you|мерси|пасиб*=Пожалуйста. Приятного аппетита/На здоровье. Я всегда здесь=Оқасы жоқ. Ас болсын
+thx=(?:ок |окей |все |понял |большое )?(?:спасибо*|спс)|рахмет*(?: (?:коп|ете|улкен))+|благодар*|рахмет*|thanks|thank you|мерси|пасиб*=Пожалуйста. Приятного аппетита/На здоровье. Я всегда здесь=Оқасы жоқ. Ас болсын
 bye=пока пока|до свидан*|досвидан*|до встречи|сау бол*|bye|спокойной ночи|пока=До встречи. Меню никуда не денется=Сау болыңыз. Мәзір осында
-love=(?:люблю|обожаю) (?:тебя|вас)|(?:тебя|вас) (?:люблю|обожаю)|женись*|выходи за*|жаксы корем|целую|поцелуй меня=Взаимно. Такое лучше закрепить пиццей=Өзара. Мұны пиццамен бекіткен жөн
-nice=(?:ты|вы) (?:молод*|красав*|умн*|крут*|лучш*|супер|топ*|классн*)|красавчик*|молодец|молодцы|умница|круто|класс|супер|офиген*|охуен*|огонь|вау|ничего себе|нихуя себе|ни хуя себе|ахуе*|охуе*|жарайсын*|кереме?т=Спасибо. Дальше ещё вкуснее/Приятно. Кухня старается=Рақмет. Әрі қарай одан да дәмді
-joke=(?:расскажи |давай )?(?:шутк*|анекдот*|пошути*|прикол*)|рассмеши*|азил*|калжын*=Кусок пиццы без свидетелей не считается/Если съесть салат перед бургером, они взаимно уничтожатся. Мы не проверяли/Роллов не бывает много. Бывает маленькая компания=Куәгерсіз желінген пицца есепке алынбайды/Ролл көп болмайды. Компания аз болады
-bored=скучно|нечего делать|ску[чк]*|ишим пыс*=Скуку лечат едой и настолками>Настольные игры есть во всех трёх ресторанах.=Зерігуді тамақ пен үстел ойындары жазады>Үстел ойындары үш мейрамхананың бәрінде бар.
+love=(?:я )?(?:люблю|обожаю) (?:тебя|вас)|(?:тебя|вас) (?:люблю|обожаю)|женись*|выходи за*|жаксы корем|целую|поцелуй меня=Взаимно. Такое лучше закрепить пиццей=Өзара. Мұны пиццамен бекіткен жөн
+nice=тамаша*|керемет*|(?:ты|вы) (?:молод*|красав*|умн*|крут*|лучш*|супер|топ*|классн*)|красавчик*|молодец|молодцы|умница|круто|класс|супер|офиген*|охуен*|огонь|вау|ничего себе|нихуя себе|ни хуя себе|ахуе*|охуе*|жарайсын*|кереме?т=Спасибо. Дальше ещё вкуснее/Приятно. Кухня старается=Рақмет. Әрі қарай одан да дәмді
+joke=(?:расскажи |давай )?(?:шутк*|анекдот*|пошути*|прикол*)|рассмеши*|азил*(?: айт*)*|калжын*|(?:еще|давай еще) (?:шутк*|анекдот*|одну|один)|насмеши*|тагы азил*=Кусок пиццы без свидетелей не считается/Если съесть салат перед бургером, они взаимно уничтожатся. Мы не проверяли/Роллов не бывает много. Бывает маленькая компания/Диета начинается в понедельник. Хорошо, что в году всего пятьдесят два понедельника/— Вам пиццу на шесть кусков или на восемь? — На шесть, восемь я не съем/Самая короткая история любви: увидел, заказал, съел/Холодильник открывают три раза: вдруг там что-то появилось. Не появилось. Напишите нам/Муж сказал, что ничего не хочет. Берите на двоих, он съест половину/Учёные спорят, что вкуснее: первый кусок или последний. Исследование продолжается/Ложка дома спросила вилку: «Снова роллы?» Палочки промолчали=Куәгерсіз желінген пицца есепке алынбайды/Ролл көп болмайды. Компания аз болады/Диета дүйсенбіден басталады. Қай дүйсенбі екенін ешкім айтқан жоқ/— Пиццаны алтыға бөлейік пе, сегізге ме? — Алтыға, сегізін жей алмаймын/Махаббат тарихы: көрді, тапсырыс берді, жеді/Тоңазытқышты үш рет ашты. Ештеңе пайда болмапты. Бізге жазыңыз/Күйеуім ештеңе жемеймін деді. Екі адамға алыңыз, жартысын жеп қояды
+bored=скучно|жалыктым*|ишим пысып*|мне скучно|нечего делать|ску[чк]*|ишим пыс*=Скуку лечат едой и настолками>Настольные игры есть во всех трёх ресторанах.=Зерігуді тамақ пен үстел ойындары жазады>Үстел ойындары үш мейрамхананың бәрінде бар.
 age=сколько (?:тебе|вам) (?:лет|годиков)|жасын нешеде=Достаточно, чтобы знать всё меню наизусть=Мәзірді жатқа білетіндей жастамын
-off=погод*|курс*|доллар*|новост*|такси|политик*|президент*|ауа райы=Про это не знаю. Про еду знаю всё=Бұл туралы білмеймін. Тамақ туралы бәрін білемін
+off=(?:как |какая )?(?:сегодня )?погод*|курс*|доллар*|новост*|такси|политик*|президент*|ауа райы|биткоин*|войн*|путин*|токаев*|россия*|украин*|казахстан|бог*|религи*|футбол сегодня|кто выигр*=Про это не знаю. Про еду знаю всё=Бұл туралы білмеймін. Тамақ туралы бәрін білемін
 sex=секс*|порно*|голая|голые|интим*=Это не к нам. У нас только еда=Бұл бізге емес. Бізде тек тамақ
 haha=ахах*|хаха*|аха|лол|ржу*|хах|ха ха*=Настроение есть. Осталось добавить еду=Көңіл күй бар. Енді тамақ қосу керек
-here=алло|ау|эй|тест|test|проверка|есть кто*|ты (?:тут|здесь)|вы (?:тут|здесь)|бармысын*=На месте. Меню тоже=Осындамын. Мәзір де осында
+here=(?:алло )?(?:вы|ты) тут|алло|(?:вы )?не отвечаете|почему (?:вы )?не отвечаете|ответьте|тук тук|кто там|ау|эй|тест|test|проверка|есть кто*|ты (?:тут|здесь)|вы (?:тут|здесь)|бармысын*=На месте. Меню тоже=Осындамын. Мәзір де осында
 best=(?:у вас )?(?:вкусно|вкусная еда|норм|стоит ли)(?: у вас)?(?: готовите| ли)?|отзыв*|(?:хороший|нормальный) ресторан=Мы необъективны. Лучше попробуйте сами=Біз бейтарап емеспіз. Өзіңіз татып көргеніңіз дұрыс
-ok=ок|окей|ok|хорошо|ладно|понятно|понял*|ясно|договорились|жаксы|тусиндим|болды=Отлично=Жақсы
-bad=дурак*|дура|туп[оаы]*|идиот*|дебил*|лох*|урод*|мудак*|долб*|еблан*|пидо*|сук[аи]|блят*|бля|нахуй|на хуй|хуй*|хуе*|пизд*|говн*|отстой|акымак*|козел|заткнись|пошел (?:ты|в|на)*|пошла|fuck*|shit*|плохой бот=Голод делает и не такое. Сейчас исправим=Аштық адамды осылай етеді. Қазір түзетеміз`.split("\n").map(function(l){var p=l.split("=");return{k:p[0],r:new RegExp("^ (?:(?:я|а|ну|мне|мы|ты|вы|о|ой|да|слушай|эй|какая|какой|просто|так|очень|как же|сен|мен|ал) )*(?:"+p[1].replace(/\*/g,"[^ ]*")+")(?: (?:а|ну|же|вот|ты|вы|мне|бот|большое|огромное|сизге|саган|вам|тебе|сен|брат|братан|бро|друг|дружище|всем|очень|просто|сегодня|мен|да))* $"),l:[p[2].split("/"),p[3].split("/")]}});
-var HI=/ (?:привет\S*|приветик|здравств\S*|здрасьт\S*|здаров\S*|здоров[оа]|дарова|салем\S*|салам\S*|ассалам\S*|уа|алейкум|уагалейкум|магалейкум|асалам\S*|саламат\S*|хай|хеллоу|hello|hi|hey|ку|йоу|(?:добр\S*|доброго) (?:утр\S*|день|дня|дня|вечер\S*|ночи|времени)|кайырлы (?:тан|кун|кеш)|(?:бро|брат|братан|друг|дружище))(?= )/;
+ok=ок|окей|оке|ok|okay|хорошо|хор|норм|ладно|понятно|понял*|ясно|договорились|жаксы|тусиндим|болды=Отлично=Жақсы
+bad=дурак*|дура|туп[оаы]*|идиот*|дебил*|лох*|урод*|мудак*|долб*|еблан*|пидо*|сук[аи]|блят*|бля|нахуй|на хуй|хуй*|хуе*|пизд*|говн*|отстой|акымак*|козел|заткнись|пошел (?:ты|в|на)*|пошла|иди (?:нахуй|на хуй|в жопу|лесом)|сдохни|fuck*|shit*|плохой бот=Голод делает и не такое. Сейчас исправим=Аштық адамды осылай етеді. Қазір түзетеміз`.split("\n").map(function(l){var p=l.split("=");return{k:p[0],r:new RegExp("^ (?:(?:я|а|ну|мне|мы|ты|вы|о|ой|да|слушай|эй|какая|какой|просто|так|очень|как же|сен|мен|ал) )*(?:"+p[1].replace(/\*/g,"[^ ]*")+")(?: (?:а|ну|же|вот|ты|вы|мне|бот|большое|огромное|сизге|саган|вам|тебе|сен|брат|братан|бро|друг|дружище|всем|очень|просто|сегодня|мен|да))* $"),l:[p[2].split("/"),p[3].split("/")]}});
+var HI=/ (?:привет\S*|пр[еи]?вет\S*|п[ир]вет\S*|привт\S*|приве|прив|пиривет\S*|превед\S*|здрас\S*|здраст\S*|с добрым утром|приветик|здравств\S*|здрасьт\S*|здаров\S*|здоров[оа]|дарова|салем\S*|салам\S*|ассалам\S*|уа|алейкум|уагалейкум|магалейкум|асалам\S*|саламат\S*|хай|хеллоу|hello|hi|hey|ку|йоу|(?:добр\S*|доброго) (?:утр\S*|день|дня|дня|вечер\S*|ночи|времени)|кайырлы (?:тан|кун|кеш)|(?:бро|брат|братан|друг|дружище))(?= )/;
 /* частые слова вопросов — чтобы «дастафка» и «забранировать» тоже понять */
 var VC="отметить отметим отмечаем отмечать доставка доставки доставку доставляете привезете привезти курьер самовывоз забронировать бронь столик оплатить оплата наличными рассрочка предоплата скидка скидки промокод сертификат лояльности работаете открыты закрываетесь закрыто график адрес находитесь добраться филиал парковка интернет намазхана веранда настольные вакансии работа официант аллергия халал халяль обслуживание чаевые отменить изменить вернуть возврат жалоба перепутали опоздали волос остыл холодное алкоголь кальян собакой завтрак сколько стоит почему когда торт банкет корпоратив свадьба калории оператор телефон номер позвонить корзина бесплатной бесплатная повторить заказ спасибо привет здравствуйте менеджер забыл потерял приборы сдача подарок рождения жеткізу мекенжай".split(" ").map(fold).map(function(x){return x.trim()});
 function fix(t,E){return" "+t.trim().split(" ").map(function(w){if(w.length<5||VC.indexOf(w)>=0)return w;var z=E.find(w);if(z.full&&z.tier===0)return w;
@@ -749,23 +923,26 @@ function hm(m){m%=1440;return("0"+Math.floor(m/60)).slice(-2)+":"+("0"+m%60).sli
 function kzm(){return typeof getKZMinutes==="function"?getKZMinutes():new Date(Date.now()+18e6).getUTCHours()*60}
 function isOpen(b){var h=HR[b],n=kzm();return n>=h[0]&&n<h[1]||n+1440<h[1]}
 function pstr(i){if(i.mods&&i.mods.trim())return String(i.mods).split("|").map(function(x){var p=x.split(":");return p[0].trim()+" "+mon(parseInt(p[1])||0)+" ₸"}).join(", ");return mon(i.price)+" ₸"}
-function J(a,b){return KZ?b:a}
+function J(a,b){return LG==="kk"?b:LG==="en"?en(a):a}
 function kid(i){return !i.stopped&&!i.teaser&&!i.lunchLocked}
 /* FAQ с сайта: один раз, когда открыли поиск */
-var FD=null,fdw=0;
-function faqLoad(){if(FD||fdw||typeof fetch!=="function"||!D.createElement)return;fdw=1;fetch("faq/").then(function(r){return r.ok?r.text():Promise.reject()}).then(function(h){var d=new DOMParser().parseFromString(h,"text/html"),m=Object.create(null);
+var FDS={},FDA=null,fdw={};
+function faqLoad(){var L=LG==="en"?PG:LG;if(FDA||FDS[L]||fdw[L]||typeof fetch!=="function"||!D.createElement)return;fdw[L]=1;fetch(url("faq/")).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(h){var d=new DOMParser().parseFromString(h,"text/html"),m=Object.create(null);
   [].forEach.call(d.querySelectorAll(".sp-acc:not(#stop) .sp-it"),function(v){var a=v.querySelector(".sp-a");if(!a)return;[].forEach.call(a.querySelectorAll("form,button,input,select,textarea,label,#spLost,svg"),function(x){x.parentNode&&x.parentNode.removeChild(x)});
     [].forEach.call(a.querySelectorAll("p,li,br,div"),function(x){x.parentNode.insertBefore(d.createTextNode(" "),x)});
     m[v.id.slice(1)]={q:v.getAttribute("data-q")||"",a:a.textContent.replace(/\s+/g," ").trim()}});
-  FD=m;if(on&&last&&wait){wait=0;menu(last)}}).catch(function(){fdw=0})}
+  FDS[L]=m;if(on&&last&&wait){wait=0;menu(last)}}).catch(function(){fdw[L]=0})}
 var wait=0;
 /* первая мысль ответа — крупно, остальное — строкой ниже */
 function two(a){var s=a.replace(/([.!?])\s+/g,"$1\u0001").split("\u0001"),t=s.shift();while(s.length&&t.length<14)t+=" "+s.shift();if(t.length>110)return null;return[t.replace(/\.$/,""),s.join(" ")]}
 var LK={"2-0":["Забронировать столик","Үстел брондау","booking/"],"2-14":0,"2-1":0,"2-3":0,"2-5":0,"3-10":0,"2-12":0,"6-1":["Вакансии","Бос жұмыс орындары","vacancy/"],"5-1":["Карта лояльности","Лоялдық карта","loyalty/"],"5-10":["Карта лояльности","Лоялдық карта","loyalty/"],"5-13":["Открыть «Перезагрузку»","«Перезагрузканы» ашу","perezagruzka/"]};
-function qa(id){var x=FD&&FD[id],R={key:"q"+id,t:"",p:[],go:[]},z=x&&two(x.a);
+function wifi(R){if(R.p.length){var a=R.t;R.t=R.p[0].replace(/\.$/,"");R.p[0]=a+"."}return R}
+function qa(id){var F=FDA||FDS[LG==="en"?PG:LG],x=F&&F[id],R={key:"q"+id,t:"",p:[],go:[]},z=x&&two(x.a),e;
+  /* английский ответ берём, только пока его цифры совпадают с русским в Гиде: поменяли условия — английский сам замолчит */
+  if(x&&LG==="en"){e=GB.f[id];z=e&&(e.join(" ").match(/\d+/g)||[]).every(function(n){return(" "+x.a.replace(/(\d)[ \u00a0](?=\d{3})/g,"$1")+" ").match(new RegExp("\\D"+n+"\\D"))})?e.slice():["We have the answer in Seven Guide","It is in Russian for now."]}
   if(!x){wait=1;faqLoad();R.t="";R.go=[[J("Ответ в Seven Гид","Жауабы Seven Гидте"),"faq/#q"+id]];return R}
   if(z){R.t=z[0];z[1]&&R.p.push(z[1])}else{R.t=x.q;R.p.push(x.a)}
-  var l=LK[id]===0?LK["2-0"]:LK[id];l&&R.go.push([l[KZ?1:0],l[2]]);
+  var l=LK[id]===0?LK["2-0"]:LK[id];l&&R.go.push([tt(l),l[2]]);
   if(id==="3-7"){R.go=[[J("Сообщить о забытой вещи","Ұмытылған зат туралы хабарлау"),"faq/#q3-7"]];return R}
   R.go.push([J("Все ответы в Seven Гид","Seven Гидтегі барлық жауап"),"faq/#q"+id]);return R}
 function hist(){try{var h=JSON.parse(localStorage.getItem("st_order_history")||"[]");return h[0]&&h[0].itemsList&&h[0].itemsList.length?h[0]:null}catch(e){return null}}
@@ -784,7 +961,23 @@ function gapKits(M,gap){
 var rxSize=/ (?:сколько|канша|штук\S*|шт|кусоч\S*|кусков|куска|грамм\S*|гр|см|сантиметр\S*|порци\S*|какой|какая|какого|какие|размер\S*|вес\S*|диаметр\S*|больш\S*|граммовк\S*|на|в|у|человек\S*|персон\S*|чел|людей|адамга|самые|самая)(?= )/g;
 function own(id,M,t){
   var c=csum(),F=free(),R={key:id,t:"",p:[],go:[]},h,g;
-  if(id==="grief"){R.t=J("Соболезнуем","Көңіл айтамыз");R.p=[J("Если хотите собрать близких у нас, столик лучше забронировать заранее.","Жақындарыңызды бізде жинағыңыз келсе, үстелді алдын ала брондаған дұрыс.")];R.go=[[LK["2-0"][KZ?1:0],LK["2-0"][2]]];return R}
+  if(id==="grief"){R.t=J("Соболезнуем","Көңіл айтамыз");R.p=[J("Если хотите собрать близких у нас, столик лучше забронировать заранее.","Жақындарыңызды бізде жинағыңыз келсе, үстелді алдын ала брондаған дұрыс.")];R.go=[[tt(LK["2-0"]),LK["2-0"][2]]];return R}
+  var z=shut();
+  if(id==="sleep"){if(z){R.t=J("Тихо, повара спят","Тыныш, аспаздар ұйықтап жатыр");R.p=[zz(z),J("Выбрать можно сейчас: я запомню до утра.","Қазір таңдап қойсаңыз болады: таңға дейін есте сақтаймын.")];R.adv="рек"}else{R.t=J("Никто не спит, кухня работает","Ешкім ұйықтап жатқан жоқ, ас үй жұмыс істеп тұр");R.p=[state()];R.adv="рек"}return R}
+  if(id==="now"){R.t=z?J("Сейчас нет, но ждать недолго","Қазір емес, бірақ көп күттірмейміз"):J("Да, можно прямо сейчас","Иә, дәл қазір болады");R.p=[z?zz(z):J("Привезём обычно за 60–90 минут. Самовывоз от 15–20 минут.","Әдетте 60–90 минутта жеткіземіз. Өзіңіз алып кетсеңіз 15–20 минуттан.")];if(!z||!z.o)R.adv="рек";else R.br=z.o;return R}
+  if(id==="toilet"){R.t=J("Официант покажет дорогу","Даяшы жолын көрсетеді");R.p=[J("Спрашивайте смело, это самый популярный вопрос после «где моя пицца».","Қысылмай сұраңыз, бұл «пиццам қайда» дегеннен кейінгі ең жиі сұрақ.")];R.ch=1;return R}
+  if(id==="scam"){R.t=J("Мы настоящие","Біз нақты мейрамханамыз");R.p=[J("Три ресторана в Уральске. Заходите в любой, проверьте на вкус.","Оралда үш мейрамхана бар. Кез келгеніне кіріп, дәмін көріңіз.")];R.go=[[J("Адреса и маршрут","Мекенжай мен бағыт"),"restaurants/"]];return R}
+  if(id==="debt"){R.t=J("В долг не умеем","Қарызға бермейміз");R.p=[J("Зато принимаем Kaspi Red: и в ресторане, и при доставке.","Есесіне Kaspi Red қабылдаймыз: мейрамханада да, жеткізгенде де.")];R.adv="подешевле";return R}
+  if(id==="gratis"){R.t=J("Даром не отдаём, повара обидятся","Тегін бермейміз, аспаздар ренжіп қалады");R.p=[J("Зато по городу везём бесплатно от "+mon(F)+" ₸. А вот самое доступное.","Есесіне қала бойынша "+mon(F)+" ₸-ден тегін жеткіземіз. Ал ең қолжетімдісі мынау.")];R.adv="подешевле";return R}
+  if(id==="fast"){R.t=J("Быстрее всего забрать самому: 15–20 минут","Ең жылдамы өзіңіз алып кету: 15–20 минут");R.p=[J("Комбо и сеты готовим от 30 минут. Доставка обычно 60–90 минут.","Комбо мен сеттерді 30 минуттан бастап дайындаймыз. Жеткізу әдетте 60–90 минут.")];R.go=[[J("Про самовывоз","Өзіңіз алып кету туралы"),"faq/#q1-4"]];return R}
+  if(id==="count"){var cn=0,sn={};Object.keys(M).forEach(function(k){M[k].forEach(function(i){if(kid(i)&&!sn[i.id]){sn[i.id]=1;cn++}})});R.t=J("В меню "+cn+" позиций","Мәзірде "+cn+" тағам бар");R.p=[J("Чтобы не листать всё, скажите, чего хочется.","Бәрін парақтамас үшін не қалайтыныңызды айтыңыз.")];R.ch=1;return R}
+  if(id==="far"){R.t=J("По городу и в Зачаганск привозим точно","Қала ішіне және Зачаганскіге жеткіземіз");R.p=[J("Если адрес дальше, укажите его в заказе: ответим, сможем ли, и назовём цену до подтверждения.","Мекенжай алыс болса, тапсырыста көрсетіңіз: жеткізе аламыз ба, бағасы қанша, растағанға дейін айтамыз.")];R.go=[[J("Всё о доставке","Жеткізу туралы"),"faq/#s1"]];return R}
+  if(id==="fresh"){R.t=J("Готовим после заказа, а не заранее","Алдын ала емес, тапсырыстан кейін дайындаймыз");R.p=[J("Поэтому и везём не за десять минут. Если что-то не так, напишите сразу при получении, разберёмся.","Сондықтан он минутта жеткізбейміз. Бірдеңе дұрыс болмаса, алған бойда жазыңыз, шешеміз.")];R.go=[[J("Если что-то не так с заказом","Тапсырысқа қатысты мәселе болса"),"faq/#q1-6"]];return R}
+  if(id==="bone"){R.t=J("Без косточек: наггетсы","Сүйексіз: наггетстер");R.p=[J("И всё остальное, что удобно есть руками.","Және қолмен жеуге ыңғайлы басқа тағамдар.")];R.ids=byName(M,["Наггетсы","Сырные палочки","Чебупели","Клаб сэндвич с куриным филе","Чикен Бургер"]);return R}
+  if(id==="today"){R.t=today();R.p=[z?zz(z):J("Хороший день, чтобы вкусно поесть.","Дәмді тамақ ішуге жақсы күн.")];R.ch=1;return R}
+  if(id==="wish"){R=wishAns(M);if(R)return R;return own("last",M,t)}
+  if(id==="half"){R.t=J("Спросите об этом вместе с заказом","Мұны тапсырыспен бірге сұраңыз");R.p=[J("Одной строкой в том же чате, куда отправляете заказ.","Тапсырыс жіберетін чатта бір жолмен.")];R.ids=byName(M,["Пицца Пепперони","Пицца Моцарелла","Пицца BBQ","Пицца Маргарита"]);return R}
+  if(id==="lact"){R=qa("4-0");R.faq=1;return R}
   if(id==="broken"){R.t=J("Обновите страницу","Бетті жаңартыңыз");R.p=[J("Корзина сохранится. Если не помогло, откройте сайт в другом браузере.","Себет сақталады. Көмектеспесе, сайтты басқа браузерде ашыңыз.")];return R}
   if(id==="note"){R.t=J("Допишите это к заказу","Мұны тапсырысқа қосып жазыңыз");R.p=[J("Одной строкой в том же чате, куда отправляете заказ.","Тапсырысты жіберетін чатқа бір жолмен жазыңыз.")];return R}
   if(id==="juice"){R.t=J("Такого напитка у нас нет","Бізде мұндай сусын жоқ");R.p=[J("Вот что есть холодного.","Міне, бар салқын сусындар.")];R.ids=[];Object.keys(M).forEach(function(k){if(/^(Напитки|Лимонады)/.test(k))R.ids=R.ids.concat(M[k].filter(kid))});return R}
@@ -795,8 +988,7 @@ function own(id,M,t){
   if(id==="ill"){R.t=J("Если плохо, сначала врач: 103","Жағдайыңыз нашар болса, алдымен дәрігер: 103");R.p=[J("Потом сообщите администратору ресторана, что и когда ели. Если была доставка, напишите в чат, куда отправляли заказ.","Содан кейін не жегеніңізді және қашан жегеніңізді мейрамхана әкімшісіне айтыңыз. Жеткізу болса, тапсырыс жіберген чатқа жазыңыз.")];return R}
   if(id==="where"){h=hist();var m=h&&h.ts?Math.round((Date.now()-h.ts)/6e4):0;R.t=J("Везём обычно за 60–90 минут","Әдетте 60–90 минутта жеткіземіз");R.p=[(m>0&&m<300?J("С вашего заказа прошло "+m+" мин. ","Тапсырысыңыздан бері "+m+" мин өтті. "):"")+J("Считаем от подтверждения. Где заказ сейчас, скажет оператор: напишите в чат, куда отправили заказ.","Растаған сәттен есептейміз. Тапсырыс қазір қайда екенін оператор айтады: тапсырыс жіберген чатқа жазыңыз.")];R.go=[[J("Мои заказы","Менің тапсырыстарым"),"profile/"]];return R}
   if(id==="last"){h=hist();if(!h){R.t=J("На этом телефоне заказов ещё не было","Бұл телефонда әлі тапсырыс болмаған");R.p=[J("После первого запомню, и повторить можно будет одним словом.","Біріншісінен кейін есте сақтаймын, сонда бір сөзбен қайталауға болады.")];R.ch=1;return R}
-    var S={};Object.keys(M).forEach(function(k){M[k].forEach(function(i){S[i.id]=i})});
-    var l=[],miss=[];h.itemsList.forEach(function(e){var a=String(e.id).split("__"),i=S[a[0]],mo=null;if(!i||!kid(i)){miss.push(trn(e.name));return}if(a[1]){mo=String(i.mods||"").split("|").map(function(x){var p=x.split(":");return{l:p[0].trim(),p:parseInt(p[1])||0}}).filter(function(x){return x.l===a[1]})[0];if(!mo){miss.push(trn(e.name));return}}l.push({i:i,m:mo,q:e.qty,p:mo?mo.p:i.price})});
+    var bk=back(M,h.itemsList),l=bk.l,miss=bk.miss;
     if(!l.length){R.t=J("Этих блюд сейчас нет в меню филиала","Бұл тағамдар қазір филиал мәзірінде жоқ");R.ch=1;return R}
     R.t=J("Как в прошлый раз","Өткен жолғыдай");miss.length&&R.p.push(J("Сейчас нет: ","Қазір жоқ: ")+miss.join(", "));R.kits=[{t:"z",g:"",n:0,l:l,sum:l.reduce(function(a,p){return a+p.p*p.q},0)}];R.go=[[J("Все мои заказы","Барлық тапсырыстарым"),"profile/"]];return R}
   if(id==="cart"||id==="fill"){
@@ -812,30 +1004,109 @@ function own(id,M,t){
   if(id==="time"){R.t=J("Сейчас ","Қазір ")+hm(kzm());R.p=[state()];return R}
   if(id==="open"||id==="addr"){var ids=BRANCHES.map(function(b){return b.id}),r=[];try{r=_geoRank()}catch(e){}ids.sort(function(a,b){return(r.indexOf(a)+9)%9-(r.indexOf(b)+9)%9});
     var o=ids.filter(isOpen),mn=Math.min.apply(null,ids.map(function(b){return HR[b][0]}));
-    R.t=id==="addr"?J("Три ресторана в Уральске","Оралда үш мейрамхана"):o.length===3?J("Да, сейчас открыты","Иә, қазір ашықпыз"):o.length?J("Сейчас открыто: ","Қазір ашық: ")+o.map(branchDisplayName).join(", "):J("Сейчас закрыто. Откроемся в ","Қазір жабық. Ашыламыз: ")+hm(mn);
+    R.t=id==="addr"?J("Три ресторана в Уральске","Оралда үш мейрамхана"):o.length===3?J("Да, сейчас открыты","Иә, қазір ашықпыз"):o.length?J("Сейчас открыто: ","Қазір ашық: ")+o.map(bdn).join(", "):J("Сейчас закрыто. Откроемся в ","Қазір жабық. Ашыламыз: ")+hm(mn);
     if(id==="open"&&/ (?:завтра|послезавтра|ертен|выходн|суббот|воскресен|праздник|новый год|нов\S* год|мереке|\d{1,2} (?:янв|фев|мар|апр|мая|июн|июл|авг|сен|окт|ноя|дек))/.test(t)){R.t=J("Работаем каждый день","Күн сайын жұмыс істейміз");R.hol=1}
-    R.ln=ids.map(function(b){return[branchDisplayName(b),hm(HR[b][0])+"–"+hm(HR[b][1])]});R.p=[R.hol?J("Это обычный график. В праздники он может отличаться.","Бұл әдеттегі кесте. Мереке күндері өзгеруі мүмкін."):state()];R.go=[[J("Адреса и маршрут","Мекенжай мен бағыт"),"restaurants/"]];return R}
+    R.ln=ids.map(function(b){return[bdn(b),hm(HR[b][0])+"–"+hm(HR[b][1])]});if(id==="open"&&z&&!R.hol)R.p0=zz(z);R.p=[R.p0?R.p0:R.hol?J("Это обычный график. В праздники он может отличаться.","Бұл әдеттегі кесте. Мереке күндері өзгеруі мүмкін."):state()];R.go=[[J("Адреса и маршрут","Мекенжай мен бағыт"),"restaurants/"]];return R}
   if(id==="new"){R.t=J("Сезонное меню","Маусымдық мәзір");Object.keys(M).forEach(function(k){if(/^Сезонное/.test(k))R.ids=M[k].filter(kid)});return R.ids?R:null}
   if(id==="hot"){R.t=J("Холодное и со льдом","Салқын сусындар");R.p=[J("Лимонады, мохито и смузи готовим в ресторане и на самовывоз. В бутылках привезём.","Лимонад, мохито, смузи мейрамханада және өзіңіз алып кетуге. Бөтелкедегісін жеткіземіз.")];R.ids=[];Object.keys(M).forEach(function(k){if(/^(Лимонады|Напитки|Смузи)/.test(k))R.ids=R.ids.concat(M[k].filter(kid))});return R}
   if(id==="dear"){R.t=J("Найдём дешевле","Арзанырағын табамыз");R.adv="подешевле";return R}
   if(id==="menu"){R.t=J("Меню целиком","Толық мәзір");R.p=[J("Или напишите, чего хочется, и листать не придётся.","Немесе не қалайтыныңызды жазыңыз, парақтаудың қажеті болмайды.")];R.home=1;R.ch=1;return R}
   return null}
 function state(){var b=W._oBranch,k=typeof _ordOff==="function"?_ordOff():"";if(!k)return J("Заказы с сайта сейчас принимаем.","Қазір сайттан тапсырыс қабылдаймыз.");return J("Заказы с сайта начнём принимать в ","Сайттан тапсырысты мына уақыттан бастап қабылдаймыз: ")+(b&&k==="br"?_ordOpenAt(b):_ordFirst())+"."}
+/* ---------- ночь: кухня закрыта ---------- */
+function shut(){var k="";try{k=typeof _ordOff==="function"?_ordOff():""}catch(e){}if(!k)return null;var b=W._oBranch,o=null;
+  if(k==="br")try{BRANCHES.forEach(function(x){if(!o&&x.id!==b&&canOrderNow(x.id))o=x.id})}catch(e){}
+  return{o:o,h:k==="br"?_ordOpenAt(b):_ordFirst()}}
+var ZN=[["Повара уже спят. Будить не будем: отдохнувшими они готовят вкуснее","Аспаздар ұйықтап жатыр. Оятпаймыз: тынықса, тағамды дәмдірек пісіреді"],
+ ["Кухня закрыта. Повара видят сны про пиццу","Ас үй жабық. Аспаздар түсінде пицца көріп жатыр"],
+ ["Не спим только мы с вами. Повара уже десятый сон видят","Ұйықтамай отырған екеуміз ғана. Аспаздар әлдеқашан ұйықтап кетті"],
+ ["Плита остыла, повара под одеялом","Пеш суыды, аспаздар көрпе астында"]],
+ ZM=[["Повара ещё завтракают. Голодным готовить нельзя","Аспаздар әлі таңғы асын ішіп жатыр. Аш адам тамақ пісірмейді"],["Кухня просыпается и ищет фартук","Ас үй оянып, алжапқышын іздеп жүр"]],
+ ZL=[["Повара уже разогревают плиту. Осталось чуть-чуть","Аспаздар пешті қыздырып жатыр. Аз қалды"]];
+var zi=(new Date).getMinutes();
+function zz(z){var m=kzm(),L=m<360?ZN:m<660?ZM:m<720?ZL:ZN;return tt(L[zi%L.length])+". "+(z.o?J("Но ","Бірақ ")+bdn(z.o)+J(" ещё принимает заказы."," әлі тапсырыс қабылдайды."):J("Заказы снова с "+z.h+".","Тапсырыс қабылдау "+z.h+"-де басталады."))}
+/* ночью набор можно отложить: утром он встретит гостя в поиске */
+function wishGet(){try{var w=JSON.parse(localStorage.getItem("st_find_wish")||"null");return w&&Date.now()-w.ts<1296e5&&w.l.length?w:null}catch(e){return null}}
+function wishSet(K){try{localStorage.setItem("st_find_wish",JSON.stringify({ts:Date.now(),l:K.l.map(function(p){return{id:p.i.id+(p.m?"__"+p.m.l:""),name:p.i.name,qty:p.q}})}))}catch(e){}lg("Поиск: отложил на утро",K.l.map(function(p){return p.i.name+(p.q>1?" ×"+p.q:"")}).join(", "))}
+function wishDel(){try{localStorage.removeItem("st_find_wish")}catch(e){}}
+function wishAns(M){var w=wishGet();if(!w)return null;var b=back(M,w.l);if(!b.l.length)return null;return{key:"wish",t:J("Вы выбрали это ночью","Мұны түнде таңдап қойғансыз"),p:b.miss.length?[J("Сейчас нет: ","Қазір жоқ: ")+b.miss.join(", ")]:shut()?[]:[J("Повара проснулись и готовы.","Аспаздар оянды, дайын отыр.")],go:[],kits:[{t:"z",g:"",n:0,l:b.l,sum:b.l.reduce(function(a,p){return a+p.p*p.q},0),w:1}]}}
+/* сохранённые позиции → блюда живого меню */
+function back(M,list){var S={},l=[],miss=[];Object.keys(M).forEach(function(k){M[k].forEach(function(i){S[i.id]=i})});
+  list.forEach(function(e){var a=String(e.id).split("__"),i=S[a[0]],mo=null;if(!i||!kid(i)){miss.push(trn(e.name));return}if(a[1]){mo=String(i.mods||"").split("|").map(function(x){var p=x.split(":");return{l:p[0].trim(),p:parseInt(p[1])||0}}).filter(function(x){return x.l===a[1]})[0];if(!mo){miss.push(trn(e.name));return}}l.push({i:i,m:mo,q:e.qty,p:mo?mo.p:i.price})});
+  return{l:l,miss:miss}}
+/* ---------- тяга: солёное, хрустящее, острое ---------- */
+var CR=[[/ (?:солен\S*|солененьк\S*|тузды\S*)(?= )/,"Солёное","Тұзды",["Фри","Сырные палочки","Куриные крылышки","По деревенски","Чебупели","Пицца Пепперони"]],
+ [/ (?:хруст\S*|кытырлак\S*)(?= )/,"Хрустящее","Қытырлақ",["Куриные крылышки","Чикен Темпура 10шт","Сырные палочки","Наггетсы","Хрустящий баклажан","Фри"]],
+ [/ (?:остр(?:ое|ого|енько\S*|еньк\S*|ым)|поостр\S*|ащы\S*)(?= )/,"Острое","Ащы",["Том Ям с креветками","Пельмени жареные","Поцелуй Гейши 10шт","Мексика 10шт","Запеченный Вулкан 10шт","Халапенью"]],
+ [/ (?:горяч(?:его|ее|енько\S*|еньк\S*)|теплого|тепленьк\S*|ыстык)(?= )/,"Горячее","Ыстық",["Шорпа из баранины","Том Ям с креветками","Лапша по домашнему","Гуйру Лагман","Манты","Рамен"]],
+ [/ (?:сочн\S*|шырынды)(?= )/,"Сочное","Шырынды",["Дабл Чизбургер","Манты","Медальоны из телятины","Донер говяжий","Куриные крылышки"]],
+ [/ (?:сырн(?:ое|ого|еньк\S*)|много сыра|побольше сыра|с сыром|иримшик\S*)(?= )/,"С сыром","Ірімшікпен",["Пицца Моцарелла","Хачапури по-аджарски","Сырные палочки","Чизбургер","Фетучини Карбонара с ветчиной","Пицца Пепперони"]],
+ [/ (?:кисл(?:ое|ого|еньк\S*)|кышкыл)(?= )/,"С кислинкой","Қышқылтым",["Том Ям с креветками","Курица в кисло сладком соусе","Салат Ачичук"]]];
+var CF=/ (?:хоч\S*|хотим|хотел\S*|есть|у вас|что|то|чего|че|нибудь|нибуть|мне|нам|бы|а|ну|очень|дай\S*|дайте|можно|поесть|покушать|съесть|самое|самый|посоветуй\S*|бирдене|керек|тагам\S*|тамак\S*|жегим келедi|жегим|келеди|бар|ма|еда|еды|блюд\S*|люблю|хочется|сегодня|какое|какой|из|с)(?= )/g;
+function crave(t,M){for(var i=0;i<CR.length;i++){var f=CR[i][0].exec(t);if(f){var r=t.replace(f[0]," ").replace(CF,"").replace(CF,"").trim();if(r)continue;var L=byName(M,CR[i][3]);if(L.length<2)continue;return{key:"crave",t:J(CR[i][1],CR[i][2]),p:[J("Вот что берём в таком настроении.","Мұндай көңіл күйде мынаны аламыз.")],go:[],ids:L}}}return null}
+/* какие роллы запечённые, какие жареные, какие холодные */
+var RT=[["b",/ (?:запеч\S*|запек\S*|тепл\S*|писирил\S*)(?= )/,"Запечённые роллы","Пісірілген роллдар","Тёплые. Вкуснее всего, пока не остыли.","Жылы. Суымай тұрғанда ең дәмді."],["f",/ (?:жарен\S*|темпур\S*|куырыл\S*)(?= )/,"Жареные роллы","Қуырылған роллдар","В темпуре, с хрустящей корочкой.","Темпурада, қытырлақ қабықпен."],["c",/ (?:холодн\S*|классич\S*|не жарен\S*|не запеч\S*|суык|салкын)(?= )/,"Холодные роллы","Салқын роллдар","Классика: рис, нори и начинка без жарки.","Классика: күріш, нори және қуырылмаған салма."]];
+function rolls(t,M){if(!/ (?:рол+\S*|суш\S*)(?= )/.test(t)||/\d| набор| сет| комбо| и | или | сколько| цена| стоит/.test(t))return null;var h=RT.filter(function(x){return x[1].test(t)});if(h.length>1&&h[h.length-1][0]==="c")h=/ не /.test(t)?[h[h.length-1]]:h;if(h.length!==1)return null;h=h[0];
+  var r=t.replace(h[1]," ").replace(/ (?:рол+\S*|суш\S*|какие|какой|у вас|есть|самые|самый|вкусн\S*|покажи\S*|хочу|а|не|мне|бар|ма|кандай|список|ваши)(?= )/g,"").trim();if(r)return null;
+  var S=stock(M),s={},L=[];BX[h[0]].forEach(function(n){var i=S[n.split("#")[0]];if(i&&kid(i)&&!s[i.id]){s[i.id]=1;L.push(i)}});if(!L.length)return null;return{key:"rolls",t:J(h[2],h[3]),p:[J(h[4],h[5])],go:[],ids:L}}
+/* «роллы без рыбы», «пицца без грибов»: выбираем по составу, а не по названию */
+var SANS={"рыб":/лосос|с[её]мг|рыб|краб|креветк|эби|угор|угр|унаги|сяке|кани|филадельф|калифорн|гейш|вулкан|мексика|токио|голд|япон|хоку|икигаи|запеченный 32|микс/i,"мяс":/говя|теля|баран|курин|куриц|чикен|цезар|пепперони|ветчин|салями|фарш|крыл|нагг|колбас|сосис|мясо|лосос|с[её]мг|креветк|эби|угор|краб|кани|сяке|филадельф|мексика|гейш|калифорн/i,"кур":/курин|куриц|чикен|chicken|цезар|крыл|нагг/i,"сыр":/сыр|моцарел|гауд|пармез|чиз|филадельф/i,"гриб":/гриб|шампин/i,"огур":/огур/i,"лосос":/лосос|с[её]мг|сяке|филадельф/i,"креветк":/креветк|эби|вулкан/i,"краб":/краб|кани/i,"угр":/угор|угр|унаги/i,"угор":/угор|угр|унаги/i,"томат":/томат|помидор|черри/i,"помидор":/томат|помидор|черри/i,"остр":/спайси|халап|остр|том ям/i,"икр":/икр|масаго/i};
+function sans(t,M){var f=/ (?:без|кроме) ([а-я]+)(?= )/.exec(t),key,tt1;
+  if(!f){f=/ ([а-я]+)(?:сыз|сиз)(?= )/.exec(t);if(!f)return null;f=[f[0],({"балык":"рыб","ет":"мяс","тауык":"кур","иримшик":"сыр","санырау":"гриб","кияр":"огур"})[f[1]]||""];if(!f[1])return null}
+  key=Object.keys(SANS).filter(function(k){return f[1].indexOf(k)===0})[0];if(!key)return null;
+  tt1=t.replace(f[0]," ").replace(/ (?:какие|какой|какая|есть|хочу|мне|можно|что|у вас|дайте|бар|ма|керек)(?= )/g,"").trim();if(!tt1||/человек|нас |на дво|на тро|сет|комбо/.test(tt1))return null;
+  var r=foodOf(" "+tt1+" ",M);if(!r)return null;var all=r.main.filter(kid);if(all.length<2)return null;
+  var L=all.filter(function(i){return i.desc&&i.desc.length>6&&!SANS[key].test(i.name+" "+i.desc)||/огурец/i.test(i.name)&&key!=="огур"});
+  if(!L.length)return{key:"sans",t:J("Таких сейчас нет","Қазір ондай жоқ"),p:[J("Можно убрать ингредиент: напишите об этом сразу вместе с заказом.","Ингредиентті алып тастауға болады: тапсырыспен бірге бірден жазыңыз.")],go:[],ids:all.slice(0,8)};
+  return{key:"sans",t:J("Отобрали по составу","Құрамына қарап таңдадық"),p:[J("Если это важно для здоровья, напомните при заказе.","Денсаулығыңыз үшін маңызды болса, тапсырыс кезінде ескертіңіз.")],go:[],ids:L}}
+/* ---------- сколько брать ---------- */
+function pl(n,a,b,c){var x=n%10,y=n%100;return n+" "+(x===1&&y!==11?a:x>1&&x<5&&(y<12||y>14)?b:c)}
+function need(t,M){t=ppl(t);
+  if(!/ (?:хват\S*|достаточно|сколько (?:надо|нужно|брать|взять|заказ\S*|рол\S*|пицц\S*|крыл\S*|порци\S*|суш\S*|сет\S*)|канша (?:алу|алайын|керек|пицца|рол\S*)|жете ме|жетеди ме|мало ли|много ли)(?= )/.test(t)||/ (?:стои\S*|цен\S*|денег|тенге|ждать|врем\S*|минут|шт\S*|кусочк\S*|кусков|в сете|в комбо) /.test(t))return null;
+  var f=R2.exec(t)||R3.exec(t)||R4.exec(t)||/ (двоим|троим|четверым|пятерым|двоих|троих|четверых|пятерых|шестерых|семерых|двоим|троим|четверым)(?= )/.exec(t),n=f?numOf(f[1]):0;if(!n||n>40)return null;
+  var c=/ (?:пиц|питс)/.test(t)?"p":/ (?:рол|суш)/.test(t)?"R":/ (?:крыл|канат)/.test(t)?"w":0;if(!c)return null;
+  var q=c==="p"?Math.max(1,Math.ceil(n/2)):c==="R"?Math.max(1,Math.ceil(n*1.2)):Math.ceil(n*6/6)*6,R={key:"need",go:[],p:[]};
+  R.t=X.n(n)+": "+(c==="p"?J(pl(q,"пицца","пиццы","пицц"),q+" пицца"):c==="R"?J(pl(q,"порция роллов","порции роллов","порций роллов"),q+" порция ролл"):J(pl(q,"крылышко","крылышка","крылышек"),q+" қанатша"));
+  R.p=[c==="p"?J("Одной пиццы обычно хватает на двоих.","Бір пицца әдетте екі адамға жетеді."):c==="R"?J("Порция роллов это 10 штук, обычно на одного. Одна сверху, чтобы не делить последнюю.","Бір порция ролл 10 дана, әдетте бір адамға. Соңғысына таласпас үшін біреуін артық алыңыз."):J("Обычно берут штук по шесть на человека.","Әдетте адам басына алты данадан алады.")];
+  var A=read(c==="p"?"пиццы на "+n+" человек":"роллы на "+n+" человек",model(M).E,1)||{n:n,k:0,b:0,s:[],g:[],ex:[],ko:0};A.n=n;A.rest="";A.s=[];var o={};if(c==="p")o.p=q;else if(c==="R")o=spread(q,["b","f","c","b"]);else o={w:q};if(c!=="w")A.req={c:o,x:1,fix:[]};else{A=null;R.ids=byName(M,["Куриные крылышки","Соус BBQ","Соус сырный","Фри"])}
+  if(A)R.av=A;return R}
+/* ---------- счёт и календарь ---------- */
+function calc(q){var s=String(q).replace(/[=?\s]/g,"").replace(/[xх×]/gi,"*").replace(/,/g,".").replace(/[:÷]/g,"/").replace(/^(?:сколькобудет|посчитай|сколько)/i,"");
+  if(!/^\d{1,7}(?:\.\d+)?(?:[-+*\/]\d{1,7}(?:\.\d+)?){1,6}$/.test(s))return null;
+  var T1=s.match(/[-+*\/]|[\d.]+/g).map(function(x){return/\d/.test(x)?+x:x}),i;
+  for(i=1;i<T1.length;)if(T1[i]==="*"||T1[i]==="/"){T1.splice(i-1,3,T1[i]==="*"?T1[i-1]*T1[i+1]:T1[i-1]/T1[i+1])}else i+=2;
+  var v=T1[0];for(i=1;i<T1.length;i+=2)v=T1[i]==="+"?v+T1[i+1]:v-T1[i+1];if(!isFinite(v))return null;v=Math.round(v*100)/100;
+  return{key:"calc",t:mon(v).replace(".",","),p:[J("Считать умею. Особенно пиццы.","Санай аламын. Әсіресе пиццаны.")],go:[],ch:1}}
+var DN={ru:["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"],kk:["жексенбі","дүйсенбі","сейсенбі","сәрсенбі","бейсенбі","жұма","сенбі"],en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]},
+ MN={ru:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],kk:["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"],en:["January","February","March","April","May","June","July","August","September","October","November","December"]};
+function today(){var d=new Date(Date.now()+18e6),w=DN[LG][d.getUTCDay()],m=MN[LG][d.getUTCMonth()],n=d.getUTCDate();return LG==="ru"?"Сегодня "+w+", "+n+" "+m:LG==="kk"?"Бүгін "+w+", "+n+" "+m:"Today is "+w+", "+n+" "+m}
+/* ---------- эмодзи ---------- */
+var EM=[[/🍕/g," пицца "],[/🍣|🍱|🍙/g," роллы "],[/🍔/g," бургер "],[/🍗|🍖/g," крылышки "],[/🍟/g," фри "],[/🥤|🧃/g," кола "],[/🍜|🍲|🥣/g," суп "],[/🥗/g," салат "],[/☕|🫖|🍵/g," чай "],[/🌯|🥙/g," донер "],[/🥟/g," манты "],[/🎂|🎉|🥳/g," день рождения "],[/👨‍👩‍👧‍👦|👨‍👩‍👧|👪/gu," семья "],[/❤️|❤|😍|🥰|😘|💋/g," люблю тебя "],[/😂|🤣|😁|😄|😆/g," хаха "],[/👍|👌|🤝/gu," ок "],[/🙏/gu," спасибо "],[/😡|🤬|😠|🖕/gu," ты бесишь "],[/😭|😢|😔|😞/gu," мне грустно "],[/👋/gu," привет "],[/🌶️?/gu," острое "],[/🤮|🤢/gu," тошнит "],[/😴|🥱/gu," хочу спать "],[/🤤|😋/gu," голодный "]];
+function emo(q){EM.forEach(function(e){q=q.replace(e[0],e[1])});return q.replace(/ +/g," ")}
+/* ---------- подсказка при вводе ---------- */
+var HN={ru:["на двоих","на троих","на четверых","на шестерых","на большую компанию","с детьми","собери комбо на четверых","собери комбо на шестерых","пицца, роллы и крылышки","сколько стоит доставка","сколько ждать доставку","сколько пицц на четверых","сколько роллов на троих","до скольки работаете","до скольки доставка","до бесплатной доставки","как обычно","как оплатить","как забронировать столик","где вы находитесь","где мой заказ","что посоветуете","что взять на двоих","что к пицце","что в корзине","что нового","что в комбо 1","самая дешёвая пицца","самый большой сет","самое сытное","запечённые роллы","жареные роллы","холодные роллы","роллы без рыбы","роллы с курицей","пицца без мяса","есть ли халал","есть скидки","есть вайфай","есть парковка","есть детская комната","день рождения","детское меню","доставка в Зачаганск","недорого","недорого на двоих","острое","хрустящее","голодный как волк","смотрим футбол","после тренировки","похмелье","полегче","промокод","предоплата за бронь","можно со своим тортом","можно оплатить картой","Kaspi Red","выбери за меня","удиви меня","расскажи шутку","забыл вещь у вас","вакансии","крылышки","комбо","сеты","завтраки","бизнес ланч","хочу горячего","хочу мяса","хочу рыбу"],
+kk:["екеумізге","үшеумізге","төртеумізге","алты адамға","үлкен компанияға","балалармен","төртеумізге комбо жинап бер","алты адамға комбо жинап бер","пицца, роллдар мен қанатшалар","жеткізу қанша тұрады","жеткізу қанша уақыт","нешеге дейін жұмыс істейсіз","қашан ашыласыз","қалай төлеймін","қайда орналасқансыз","тапсырысым қайда","не ұсынасыз","не жесем болады","ең арзан пицца","ең үлкен сет","пісірілген роллдар","қуырылған роллдар","салқын роллдар","балықсыз роллдар","халал ма","жеңілдік бар ма","балалар бөлмесі бар ма","туған күн","балалар мәзірі","арзан","арзан әрі тойымды","ащы","қарным ашты","жеңілірек","промокод","Kaspi Red бар ма","әзіл айтшы","үстел брондау","қанатшалар","комбо","сеттер","таңғы ас","ыстық тамақ","ет","тауық","өткен жолғыдай","себетте не бар","тегін жеткізуге дейін"]};
+function hints(q){
+  var L=(LG==="en"&&GB?GB.h:HN[LG==="en"?"ru":LG])||[],f=function(s){return fold(s).trim()},t=f(q),o=[];if(t.length<2)return o;
+  L.forEach(function(x){if(o.length<3){var y=f(x);if(y.indexOf(t)===0&&y.length>t.length)o.push(x)}});
+  if(o.length<3&&t.length>3)L.forEach(function(x){if(o.length<3&&o.indexOf(x)<0&&(" "+f(x)).indexOf(" "+t)>=0&&f(x)!==t)o.push(x)});
+  return o}
 /* ---- вопросы про блюдо ---- */
 var WP=/ (?:сколько (?:стоит|стоят|стоить|будет|будут|за)|какая цена|цена|цены|цену|почем|стоимость|канша турады|канша болады|багасы|канша тенге)(?= )/,
- WC=/ (?:какой состав|состав|что (?:в|во|внутри|там в|входит(?: в)?|идет в|есть в)|из чего(?: сделан\S*| состоит)?|с чем|начинк\S*|ингредиент\S*|курамы\S*|курамында не бар|ишинде не бар|неден жасал\S*)(?= )/,
+ WC=/ (?:какой состав|состав|что (?:в|во|внутри|там в|входит(?: в)?|идет в|есть в)|из чего(?: сделан\S*| состоит)?|с чем|начинк\S*|ингредиент\S*|курамы\S*(?: не бар)?|ишинде не бар|неден (?:жасал|турад|тура)\S*)(?= )/,
  WE=/ (?:а )?(?:у вас )?(?:есть ли|есть|имеется|продаете|делаете|готовите|бывает)(?: у вас| ли)?(?= )| (?:бар ма екен|бар ма|бар)(?= )/,
- WS=/ (?:само\S*|самы\S*|самая) (дешев|дорог|недорог|бюджетн|доступн)\S*(?= )| (дешевле|дороже) всего(?= )| ен (арзан|кымбат)\S*(?= )/,
+ WS=/ (?:само\S*|самы\S*|самая) (больш|огромн|маленьк|дешев|дорог|недорог|бюджетн|доступн)\S*(?= )| (дешевле|дороже) всего(?= )| ен (арзан|кымбат|улкен|кишкен)\S*(?= )/,
  WJ=/ (?:мне|нам|а|ну|ли|же|пожалуйста|плиз|скажите|подскажите|у вас|ваш\S*|это|этот|эта|сейчас|сегодня|можно|узнать|хочу|хотел\S*|какие|какой|какая|какое|одна|один|одно|порци\S*|блюд\S*)(?= )/g;
 function foodOf(t,M){t=(" "+t.replace(WJ," ").replace(/ +/g," ").trim()+" ").replace(/ {2,}/g," ");var s=t.trim();if(!s)return null;var r=ask(s,M);return r.named&&(r.h==="ok"||r.h==="like")&&r.main.length?(r.q=s,r):null}
 function full(i,s){var a=words(i.name).filter(function(x){return!/^(шт|\d+)$/.test(x)}),b=words(s);return a.length>0&&a.every(function(x){return b.some(function(y){return y===x||stem(x)===stem(y)||x.length>4&&dist(x,y,2)<=(x.length>7?2:1)})})}
 function dishQ(t,M,early){
   var f,r,i,L,R={key:"",t:"",p:[],go:[]};
-  if(f=WS.exec(t)){var up=/дорог|дорож|кымб/.test(f[0])&&!/недорог/.test(f[0]);r=foodOf(t.replace(f[0]," "),M);L=r?r.main.slice():[];if(!r)Object.keys(M).forEach(function(c){/^(Сеты|Комбо|Японская|Основные|Пицца|Бургеры|Донер|Супы|Салаты|Завтраки)/.test(c)&&(L=L.concat(M[c]))});
+  if(f=WS.exec(t)){var up=/дорог|дорож|кымб|больш|огромн|улкен/.test(f[0])&&!/недорог/.test(f[0]);r=foodOf(t.replace(f[0]," "),M);L=r?r.main.slice():[];if(!r)Object.keys(M).forEach(function(c){/^(Сеты|Комбо|Японская|Основные|Пицца|Бургеры|Донер|Супы|Салаты|Завтраки)/.test(c)&&(L=L.concat(M[c]))});
     L=L.filter(function(x){return kid(x)&&price(x)}).sort(function(a,b){return(price(a)-price(b))*(up?-1:1)}).slice(0,12);if(!L.length)return null;R.key=up?"max":"min";R.t=trn(L[0].name);R.p=[mon(price(L[0]))+" ₸. "+(up?J("Дороже у нас нет, дальше по убыванию.","Бізде бұдан қымбаты жоқ, әрі қарай кему ретімен."):J(r?"Дешевле нет, дальше по возрастанию.":"Из блюд это самое доступное, дальше по возрастанию.",r?"Бұдан арзаны жоқ, әрі қарай өсу ретімен.":"Тағамдардың ішінде ең қолжетімдісі, әрі қарай өсу ретімен."))];R.ids=L;return R}
   /* «комбо 1 или комбо 2» */
   if(/ (?:или|vs|против|алде|разниц\S*|отлича\S*) /.test(t)){var z=t.replace(/ (?:что лучше|что вкуснее|какой лучше|какая лучше|что взять|в чем|разниц\S*|между|чем|отлича\S*|кайсысы жаксы|лучше|выбрать|хочу)(?= )/g," ").split(/ (?:или|vs|против|алде|от|и|мен) /);
-    if(z.length===2){var a=foodOf(z[0],M),b=foodOf(z[1],M);if(a&&b){a=a.main[0];b=b.main[0];if(a!==b){var pa=price(a),pb=price(b),lo=pa<pb?a:b;R.key="cmp";R.t=trn(a.name)+J(" или "," әлде ")+trn(b.name);
+    if(z.length===2){var a=foodOf(z[0],M),b=foodOf(z[1],M);if(a&&b&&a.main.length>1&&b.main.length>1&&!(full(a.main[0],z[0])||full(b.main[0],z[1]))){R.key="both";R.t=J("Спор века","Ғасыр дауы");R.p=[J("Мирное решение: взять и то и другое.","Бейбіт шешім: екеуін де алу.")];var rq=parts("собери "+z[0]+" и "+z[1]);if(rq)R.av={n:0,k:0,b:0,s:[],g:[],ex:[],ko:0,req:rq,rest:""};else R.ids=a.main.slice(0,3).concat(b.main.slice(0,3));return R}
+    if(a&&b){a=a.main[0];b=b.main[0];if(a!==b){var pa=price(a),pb=price(b),lo=pa<pb?a:b;R.key="cmp";R.t=trn(a.name)+J(" или "," әлде ")+trn(b.name);
       R.ln=[a,b].map(function(x){return[trn(x.name)+(x.desc?": "+trnDesc(x.desc):""),pstr(x)]});R.p=[pa===pb?J("Цена одинаковая, берите по настроению.","Бағасы бірдей, көңіл күйге қарай алыңыз."):trn(lo.name)+J(" дешевле на "," арзанырақ, айырмасы ")+mon(Math.abs(pa-pb))+" ₸."];R.ids=[a,b];return R}}}}
   var k=WP.test(t)?"price":WC.test(t)?"comp":WE.test(t)&&!/ (?:хочу|хотим|хочется|буду|что|поесть|охота) /.test(t)?"has":"";
   /* «что к пицце», «чем запить роллы», «какой соус к крылышкам» */
@@ -900,7 +1171,10 @@ function refine(q,E){
   if(w(/ (?:еще )?(?:подешевле|дешевле|по дешевле|недорого|дешево|бюджетнее|арзанырак|арзандау|арзан|дорого|дороговато|кымбат)(?= )/)){N.cheap=1;N.cap=Math.min.apply(null,CX.l.slice(0,3).map(function(K){return K.sum}))-1}
   else if(w(/ (?:посытнее|побольше|больше|подороже|мало|не хватит|коп|кобирек|тойымды|сытнее)(?= )/))N.up=f0+1;
   else if(w(/ (?:что(?: то| нибудь)? другое|другое|другие(?: варианты)?|другой(?: вариант)?|еще(?: варианты| вариант)?|не то|не нравится|не хочу это|баска\S*|следующ\S*|дальше)(?= )/))N.skip=(o.skip||0)+3;
+  N.req=o.req;N.add=o.add;
+  var ad=!hit&&plus(fold(q));if(ad){N.add={};for(var ak in o.add||{})N.add[ak]=o.add[ak];for(ak in ad)N.add[ak]=(N.add[ak]||0)+1;N.cap=0;N.up=0;N.req=N.req||{c:{},x:0,fix:[]};return N}
   var A=read(t,E,1);if(!A||A.help)return null;
+  if(A.n&&N.req&&N.req.x)N.req={c:N.req.c,x:0,fix:N.req.fix};
   if(A.n&&o.n&&/^ нас /.test(t))return null; /* «нас двое» после «нас шестеро» — это уже новый разговор */
   if(!hit&&!A.n&&!A.b){N.cap=o.cap;N.up=o.up;N.nn=1;N.cheap=o.cheap}
  if(A.s.some(function(s){return s.k!=="cheap"}))return null;
@@ -912,7 +1186,7 @@ function more(q,M){
   var t=fold(q).replace(/^ (?:а|и|ну|еще|тогда|можно|есть|что нибудь) (?=\S)/," "),f;
   if(DX&&Date.now()-DX.ts<6e5&&(!CX||DX.ts>=CX.ts)&&(f=/^ (?:(подешевле|дешевле|недорого|по дешевле|дешевые|арзанырак|арзан)|(подороже|дороже|дорогие|кымбаттырак)) $/.exec(t))){
     var L=DX.l.filter(kid).sort(function(a,b){return(price(a)-price(b))*(f[1]?1:-1)});if(L.length>1)return{key:"sort",t:f[1]?J("От дешёвых к дорогим","Арзанынан қымбатына қарай"):J("От дорогих к дешёвым","Қымбатынан арзанына қарай"),p:[DX.q],go:[],ids:L}}
-  if(OX&&Date.now()-OX.ts<6e5&&/^ *(?:и|еще|плюс|добав\S*|тагы|жане|\+)(?= )/.test(fold(q))){var R=order(OX.q+", "+q.replace(/^\s*(?:и|ещ[её]|плюс|\+|тағы|және)\s+/i,""),M);if(R){R.q=OX.q+", "+q;return R}}
+  if(OX&&Date.now()-OX.ts<6e5&&(!CX||OX.ts>=CX.ts)&&/^ *(?:и|еще|плюс|добав\S*|тагы|жане|\+)(?= )/.test(fold(q))){var R=order(OX.q+", "+q.replace(/^\s*(?:и|ещ[её]|плюс|\+|тағы|және)\s+/i,""),M);if(R){R.q=OX.q+", "+q;return R}}
   return null}
 /* длинное сообщение, а в меню только случайное сходство — честнее сказать, что не поняли */
 function unk(q,r){var w=words(q).filter(function(x){return!STOP[x]});return!r.named&&!r.go.length&&(r.h==="alt"&&w.length>1||r.h==="like"&&w.length>2)}
@@ -924,41 +1198,54 @@ function talk1(q,M,only){
   if(hi&&/^(?: (?:вам|всем|тебе|бе|ма|бот|ребят\S*|девочк\S*|мальчик\S*|команда|seven|севен|таймс|times|еще раз|снова|баршага|мен|и))+ $/.test(t))t=" ";
   if(f=/^ (?:do you have|have you got|i want|i would like|i d like|can i (?:get|have)|give me|any) (?:some |a |any |the )?(.+) $/.exec(t))return{hi:hi?hello():"",pass:1,q:f[1]};
   if(f=/^ (?:(?:на|до|есть|у меня|у нас|только) )*(\d{4,6})(?: (?:тенге|тг|т|тнг))? $/.exec(t))return{hi:hi?hello():"",pass:1,q:J("что взять до ","рек ")+f[1]};
+  if(R=need(t,M)){if(hi)R.hi=hello();return R}
   if((f=/ (?:сколько (?:нужно|надо|брать|взять|заказ\S*|хватит)|хватит ли|канша алу)(?= )/.exec(t))&&(i=t.replace(f[0]," "))&&(x=read(i,E))&&x.n)return{hi:hi?hello():"",pass:1,q:i.trim()};
-  if(hi&&!t.trim())return{key:"hi",t:hello(),p:[J("Напишите, сколько вас или чего хочется. Остальное соберу.","Нешеусіз немесе не қалайсыз, соны жазыңыз. Қалғанын жинаймын.")],go:[],ch:1,adv:"рек"};
+  if(hi&&!t.trim())return{key:"hi",t:hello(),p:[shut()?zz(shut()):"",J(shut()?"Выбрать можно сейчас, я запомню до утра.":"Напишите, сколько вас или чего хочется. Остальное соберу.",shut()?"Қазір таңдай беріңіз, таңға дейін есте сақтаймын.":"Нешеусіз немесе не қалайсыз, соны жазыңыз. Қалғанын жинаймын.")],go:[],ch:1,adv:"рек"};
+  if(f=/^ (?:го|гоу|гоу|погнали|бахнем|замутим|закажем|возьмем) (\S.*) $/.exec(t))return{hi:hi?hello():"",pass:1,q:f[1]};
+  if(/ понрав(?:ится|илось бы)/.test(t)&&!/ (?:пиц|рол|суш|бургер|донер|крыл|суп|салат)/.test(t))return{hi:"",pass:1,q:/ (?:мам|пап|бабуш|дедуш|родител)/.test(t)?"домашнее рек":"рек"};
+  if(/^ (?:только )?без [а-я]+ $/.test(t)&&EXC.some(function(e){return e[0].test(t.replace(/^.*без /,""))}))return{hi:"",pass:1,q:"рек"+t};
   var A=read(hi?t:q,E);if(A&&A.help)return{help:1};
   function out(r){if(r&&hi&&r.key!=="hi")r.hi=hello();return r}
   for(i=0;i<OWN.length;i++)if(OWN[i].r.test(t)&&/^(grief|ill)$/.test(OWN[i].id))return out(own(OWN[i].id,M,t));
-  var plan=A&&(A.n||A.k||A.b||A.s.some(function(s){return s.k!=="cheap"})),tt=t,pass,sm=null;
+  if(JX&&Date.now()-JX.ts<3e5&&/^(joke|riddle|toss|luck|tale)$/.test(JX.k)&&/^ (?:давай |ну |а )?(?:еще|ещё|тагы|another|еще раз|еще одну|еще один|дальше|следующ\S*) $/.test(t)){for(i=0;i<ST.length;i++)if(ST[i].k===JX.k)return small(ST[i],M)}
+  if(R=calc(t.trim()===""?"":q))return out(R);
+  if(!A||!A.req){if((R=rolls(t,M))||(R=sans(t,M)))return out(R)}
+  if(R=crave(t,M))return out(R);
+  if(WP.test(t)&&/\d/.test(t)&&!/комбо|combo|сет|ланч/.test(t)&&(R=order(q,M)))return out(R);
+  if((WC.test(t)||WP.test(t))&&A&&!A.n&&!A.k&&!A.b&&A.s.every(function(s){return s.k==="rec"})&&(R=dishQ(t,M)))return out(R);
+  var plan=A&&(A.req||A.n||A.k||A.b||A.s.some(function(s){return s.k!=="cheap"})),tt=t,pass,sm=null;
   for(i=0;i<ST.length;i++)if(ST[i].r.test(t)){sm=ST[i];break}
   if(sm&&sm.k!=="ok"&&sm.k!=="bad")return out(small(sm,M));
   if(!A||!A.n&&!A.k&&!A.b){R=dishQ(t,M,1);if(R)return out(R)}
   for(pass=0;pass<2;pass++){
     if(pass){tt=fix(t,E);if(tt===t)break}
-    for(i=0;i<OWN.length;i++)if(OWN[i].r.test(tt)){x=OWN[i].id;if(x==="last"&&/ (?:отмен|измен|помен|исправ|не то|перепут|недолож)/.test(tt)||x==="addr"&&/ (?:разн|двух|нескольк)\S* филиал/.test(tt)||x==="where"&&/ (?:хамил|хамит|груб|нахам)/.test(tt))continue;if(x==="call"&&/ (?:забы|потеря|умыт|жогал)/.test(tt))continue;if(x==="dear"&&(!A||!A.n&&!A.b&&!A.k)&&/ дорог(?:о|овато)(?! бога)(?= )/.test(tt)){return out(own(x,M,tt))}if(plan&&/^(dear|hot|menu|new|fill)$/.test(x))continue;if(x==="menu"&&tt.trim().split(" ").length>2)continue;if(x==="cart"&&/^ *(?:в )?корзин\S* *$/.test(tt)===false&&plan)continue;R=own(x,M,tt);if(R)return out(R)}
-    for(i=0;i<QA.length;i++)if(QA[i].r.every(function(r){return r.test(tt)})){x=QA[i].id;if(plan&&/^(4-6|1-10|2-3|2-13|3-4|2-17|1-4)$/.test(x)&&!(x==="2-3"&&/ у вас /.test(tt)))continue;if(/^(6-1)$/.test(x)&&/ (?:пожал|жалоб|хам|груб)/.test(tt))continue;
-      if(x==="4-3"&&/без/.test(tt))continue;R=qa(x);R.faq=1;if(x==="1-0"&&R.t)R.cs=csum()?[[J("Сколько осталось до бесплатной","Тегін жеткізуге дейін қанша қалды"),J("до бесплатной доставки","что еще добавить")]]:[[J("Набрать на бесплатную доставку","Тегін жеткізуге жететін жиынтық"),J("до бесплатной доставки","до бесплатной доставки")]];var fo=foodOf(tt,M);if(fo&&/^(1-0|1-14|4-3|4-6|3-2|3-3|4-8|1-1|4-5|0-2|0-0)$/.test(x))R.food=1;return out(R)}
+    for(i=0;i<OWN.length;i++)if(OWN[i].r.test(tt)){x=OWN[i].id;if(x==="now"&&/ (?:скольк\S*|филиал\S*|заранее|завтра|торт\S*|столик|стол|карт\S*|одним|один|с собой) /.test(tt))continue;if(x==="last"&&/ (?:отмен|измен|помен|исправ|не то|перепут|недолож)/.test(tt)||x==="addr"&&/ (?:разн|двух|нескольк)\S* филиал/.test(tt)||x==="where"&&/ (?:хамил|хамит|груб|нахам)/.test(tt))continue;if(x==="call"&&/ (?:забы|потеря|умыт|жогал)/.test(tt))continue;if(x==="dear"&&(!A||!A.n&&!A.b&&!A.k)&&/ дорог(?:о|овато)(?! бога)(?= )/.test(tt)){return out(own(x,M,tt))}if(plan&&/^(dear|hot|menu|new|fill|fast|count|fresh|debt|gratis)$/.test(x))continue;if(x==="menu"&&tt.trim().split(" ").length>2)continue;if(x==="cart"&&/^ *(?:в )?корзин\S* *$/.test(tt)===false&&plan)continue;R=own(x,M,tt);if(R)return out(R)}
+    for(i=0;i<QA.length;i++)if(QA[i].r.every(function(r){return r.test(tt)})){x=QA[i].id;if(x==="1-0"&&/\d/.test(tt)&&/ (?:школ|офис|работу|садик|больниц|общаг|общежит|гостиниц)/.test(tt))continue;if(plan&&/^(4-6|1-10|2-3|2-13|3-4|2-17|1-4)$/.test(x)&&!(x==="2-3"&&/ у вас /.test(tt))&&!(x==="3-4"&&/комнат|площад|зон|угол|игров|болмес|аланы/.test(tt)))continue;if(/^(6-1)$/.test(x)&&/ (?:пожал|жалоб|хам|груб)/.test(tt))continue;
+      if(x==="4-3"&&/без/.test(tt))continue;R=qa(x);R.faq=1;if(x==="3-5"&&LG!=="en"&&/ (?:ва[ий]\S*фа\S*|wi|wifi|интернет\S*|розетк\S*)(?= )/.test(tt)&&!/ парк/.test(tt))wifi(R);if(x==="1-0"&&R.t)R.cs=csum()?[[J("Сколько осталось до бесплатной","Тегін жеткізуге дейін қанша қалды"),J("до бесплатной доставки","что еще добавить")]]:[[J("Набрать на бесплатную доставку","Тегін жеткізуге жететін жиынтық"),J("до бесплатной доставки","до бесплатной доставки")]];var fo=foodOf(tt,M);if(fo&&/^(1-0|1-14|4-3|4-6|3-2|3-3|4-8|1-1|4-5|0-2|0-0)$/.test(x))R.food=1;return out(R)}
   }
   if(!plan){R=dishQ(t,M);if(R)return out(R)}
-  R=order(hi?t:q,M);if(R&&!(A&&A.n&&R.kits[0].l.length<2))return out(R);
+  R=A&&(A.req||A.k&&R1.test(t))?null:order(hi?t:q,M);if(R&&!(A&&A.n&&R.kits[0].l.length<2))return out(R);
   if(plan||A)return hi?{hi:hello(),adv:{},q:t,pass:1}:null;
+  if(!sm&&(f=/^ (?:хочу|хотим|хочется|дайте|можно|закажу|заказать|привезите) (\S{4,}(?: \S{4,})?) $/.exec(t)||/^ (\S{4,}(?: \S{4,})?) (?:керек|алайын|алгым келеди|жегим келеди|жеймин|берши\S*|берини\S*) $/.exec(t))){x=ask(f[1],M);if(x.h==="none"&&!x.go.length)return out({key:"no",t:J("В меню такого нет","Мәзірде мұндай жоқ"),p:[J("Если вы не про еду, посмотрите в Seven Гид.","Тамақ туралы болмаса, Seven Гидтен қараңыз.")],go:[[J("Открыть Seven Гид","Seven Гидті ашу"),"faq/"]],ch:1})}
   if(sm){var fd=ask(t.trim(),M);if(!(fd.named&&fd.h==="ok"))return out(small(sm,M))}
   return hi?{hi:hello(),pass:1,q:t}:null}
 function hello(){var h=Math.floor(kzm()/60);return h>=5&&h<12?J("Доброе утро","Қайырлы таң"):h<17&&h>=12?J("Добрый день","Қайырлы күн"):h>=17&&h<23?J("Добрый вечер","Қайырлы кеш"):J("Здравствуйте","Сәлеметсіз бе")}
-var rnd=0;
-function small(s,M){var v=s.l[KZ?1:0],x=v[(new Date().getMinutes()+rnd)%v.length].split(">"),R={key:"t-"+s.k,t:x[0],p:x[1]?[x[1]]:[],go:[],ch:1};if(s.k==="bad")R.adv="очень голодный";if(s.k==="love")R.adv="свидание";if(/^(like|pal|ny)$/.test(s.k))R.adv="рек";if(s.k==="best"||s.k==="bored")R.adv="рек";if(R.adv)R.ch=0;return R}
+var rnd=0,TN={},TQ="",JX=null;
+function turn(k,n){if(TQ!==k+last0){TQ=k+last0;TN[k]=TN[k]===undefined?(new Date).getMinutes()%n:TN[k]+1}return TN[k]%n}
+var last0="";
+function small(s,M){var v=LG==="en"&&GB.t[s.k]||s.l[LG==="kk"?1:0],x=v[turn(s.k,v.length)].split(">"),R={key:"t-"+s.k,t:x[0],p:x[1]?[x[1]]:[],go:[],ch:1};JX={k:s.k,ts:Date.now()};if(/^(bad|hate)$/.test(s.k))R.adv="очень голодный";if(/^(yes|meh|toss|luck|sleepy|nope|marry|same)$/.test(s.k))R.adv="рек";if(s.k==="bday2")R.adv="день рождения";if(s.k==="love")R.adv="свидание";if(/^(like|pal|ny)$/.test(s.k))R.adv="рек";if(s.k==="best"||s.k==="bored")R.adv="рек";if(R.adv)R.ch=0;return R}
 function talk(q,M){
   var R=talk1(q,M);if(R)return R;
   if(/[a-z]/i.test(q)&&!/[а-яәіңғүұқөһ]/i.test(q)){var s=swap(q),x=ask(q,M);if(x.named&&x.h==="ok")return null;
     [s,lit(q)].some(function(v){var r=talk1(v,M);if(r&&!r.pass){R=r;return true}return false})}
   return R}
 /* ---------- экран ---------- */
-var T=KZ?{n:function(n){return n+" тағам табылды"},like:"Осыны іздеген сияқтысыз",alt:"Дәл сәйкестік жоқ. Ұқсас тағамдар",veg:"Құрамында ет пен балық көрсетілмеген. Маңызды болса, тапсырыс кезінде нақтылаңыз",none:function(q){return"«"+q+"» бойынша ештеңе табылмады"},more:"Құрамында бар",at:"Тек мына филиалда: ",open:"Мәзірін ашу",ch:["Роллдар","Пицца","Бургерлер","Сорпалар","Салаттар","Комбо"]}
- :{n:function(n){var a=n%10,b=n%100;return"Нашли "+n+(a===1&&b!==11?" блюдо":a>1&&a<5&&(b<12||b>14)?" блюда":" блюд")},like:"Похоже, вы искали это",alt:"Точного совпадения нет. Вот что близко",veg:"В составе не указаны мясо и рыба. Если это важно, уточните при заказе",none:function(q){return"По запросу «"+q+"» ничего не нашли"},more:"Есть в составе",at:"Готовят на ",open:"Открыть меню",ch:["Роллы","Пицца","Бургеры","Супы","Салаты","Комбо"]};
+var TL={kk:{n:function(n){return n+" тағам табылды"},like:"Осыны іздеген сияқтысыз",alt:"Дәл сәйкестік жоқ. Ұқсас тағамдар",veg:"Құрамында ет пен балық көрсетілмеген. Маңызды болса, тапсырыс кезінде нақтылаңыз",none:function(q){return"«"+q+"» бойынша ештеңе табылмады"},more:"Құрамында бар",at:"Тек мына филиалда: ",open:"Мәзірін ашу",ch:["Роллдар","Пицца","Бургерлер","Сорпалар","Салаттар","Комбо"]}
+ ,ru:{n:function(n){var a=n%10,b=n%100;return"Нашли "+n+(a===1&&b!==11?" блюдо":a>1&&a<5&&(b<12||b>14)?" блюда":" блюд")},like:"Похоже, вы искали это",alt:"Точного совпадения нет. Вот что близко",veg:"В составе не указаны мясо и рыба. Если это важно, уточните при заказе",none:function(q){return"По запросу «"+q+"» ничего не нашли"},more:"Есть в составе",at:"Готовят на ",open:"Открыть меню",ch:["Роллы","Пицца","Бургеры","Супы","Салаты","Комбо"]}},T=TL[PG];
 function $(i){return D.getElementById(i)}
 function el(t,c,x){var e=D.createElement(t);c&&(e.className=c);x!=null&&(e.textContent=x);return e}
-var X=KZ?{also:"Сұраған тағамыңыз",add:"Себетке",more:"Тағы нұсқалар",free:"Қала бойынша жеткізу тегін",per:function(s){return"Адам басына "+s+" ₸ шамасында"},n:function(n){return n===1?"Бір адамға":n+" адамға"},k:function(k){return k+" балаға"},kw:function(k){return k===1?"баламен":k+" баламен"},b:function(s){return s+" ₸ дейін"},ex:"Қалаған шектеулер ескерілді. Маңызды болса, тапсырыс кезінде нақтылаңыз",note:["","Бұл сомаға бәріне жетпеуі мүмкін. Сыйғаны осы","Бұл сомаға жиынтық жоқ. Ең қолжетімдісі","Бұдан арзаны жоқ. Ең қолжетімдісі осы"],done:"Жиынтық себетте",help:"Қазір қиын болса, 112 нөміріне қоңырау шалыңыз. Сізге көмектеседі."}
- :{also:"То, о чём вы написали",add:"В корзину",more:"Ещё варианты",free:"Доставка по городу бесплатно",per:function(s){return"Примерно по "+s+" ₸ на человека"},n:function(n){return["","На одного","На двоих","На троих","На четверых","На пятерых","На шестерых"][n]||"На "+n+" человек"+(n%10>1&&n%10<5&&(n<12||n>14)?"а":"")},k:function(k){return k===1?"На одного ребёнка":"На "+k+" детей"},kw:function(k){return k===1?"с ребёнком":k+" детей"},b:function(s){return"до "+s+" ₸"},ex:"Учли, что вы просили не класть. Если это важно, уточните при заказе",note:["","На всех может не хватить. Это максимум за такую сумму","Готового набора за эту сумму нет. Вот самое доступное","Дешевле уже некуда. Вот самое доступное"],done:"Набор в корзине",help:"Если вам сейчас тяжело, позвоните 112. Вам помогут."};
+var XL={kk:{also:"Сұраған тағамыңыз",add:"Себетке",more:"Тағы нұсқалар",free:"Қала бойынша жеткізу тегін",per:function(s){return"Адам басына "+s+" ₸ шамасында"},n:function(n){return n===1?"Бір адамға":n+" адамға"},k:function(k){return k+" балаға"},kw:function(k){return k===1?"баламен":k+" баламен"},b:function(s){return s+" ₸ дейін"},ex:"Қалаған шектеулер ескерілді. Маңызды болса, тапсырыс кезінде нақтылаңыз",note:["","Бұл сомаға бәріне жетпеуі мүмкін. Сыйғаны осы","Бұл сомаға жиынтық жоқ. Ең қолжетімдісі","Бұдан арзаны жоқ. Ең қолжетімдісі осы"],done:"Жиынтық себетте",help:"Қазір қиын болса, 112 нөміріне қоңырау шалыңыз. Сізге көмектеседі."}
+ ,ru:{also:"То, о чём вы написали",add:"В корзину",more:"Ещё варианты",free:"Доставка по городу бесплатно",per:function(s){return"Примерно по "+s+" ₸ на человека"},n:function(n){return["","На одного","На двоих","На троих","На четверых","На пятерых","На шестерых"][n]||"На "+n+" человек"+(n%10>1&&n%10<5&&(n<12||n>14)?"а":"")},k:function(k){return k===1?"На одного ребёнка":"На "+k+" детей"},kw:function(k){return k===1?"с ребёнком":k+" детей"},b:function(s){return"до "+s+" ₸"},ex:"Учли, что вы просили не класть. Если это важно, уточните при заказе",note:["","На всех может не хватить. Это максимум за такую сумму","Готового набора за эту сумму нет. Вот самое доступное","Дешевле уже некуда. Вот самое доступное"],done:"Набор в корзине",help:"Если вам сейчас тяжело, позвоните 112. Вам помогут."}},X=XL[PG];
 function mon(n){return String(n).replace(/\B(?=(\d{3})+$)/g,"\u00a0")}
 function pname(p,wide){if(!p.m)return trn(p.i.name)+(wide&&p.i.desc&&/^(Комбо|Сет|7 сет)/.test(p.i.name)?": "+trnDesc(p.i.desc).replace(/ \+ /g,", ").replace(/[,\s]+$/,""):"");var l=trn(p.m.l);return/^(Кола|Фанта|Спрайт)/.test(p.m.l)?l:trn(p.i.name).replace(/ (на выбор|таңдау бойынша)/,"")+" "+l}
 function take(K){ /* весь набор одним касанием; дальше обычная корзина */
@@ -970,8 +1257,8 @@ function take(K){ /* весь набор одним касанием; дальш
   updBadge();lg("Взял набор из поиска",K.l.map(function(p){return p.i.name+(p.q>1?" ×"+p.q:"")}).join(", ")+" · "+K.sum);openCart()
 }
 function chips(box,l){var c=el("div","find-ch ans-c");l.forEach(function(x){var b=el("button","",x[0]);b.type="button";b.addEventListener("click",function(){lg("Поиск: подсказка",x[0]);setQ(x[1]||x[0])});c.appendChild(b)});box.appendChild(c)}
-function starts(){var l=KZ?[["Екеумізге"],["Тойымды"],["Арзан"],["Ролл"],["Жаңа тағамдар"]]:[["На двоих"],["Посытнее","сытно"],["Недорого"],["Роллы"],["Новинки"]];hist()&&l.unshift([J("Как в прошлый раз","Өткен жолғыдай"),J("как обычно","кайталау")]);return l}
-function next(P){var l=[];if(!P.n&&!P.k)l.push([J("На двоих","Екеумізге")]);l.push([J("Подешевле","Арзанырақ")],[J("Посытнее","Тойымды")]);if(!P.A.ex.length)l.push([J("Без рыбы","Балықсыз")]);if(P.n>1&&!P.k)l.push([J("С ребёнком","Баламен")]);if(P.n&&P.n<4)l.push([J("На четверых","Төртеумізге")]);return l}
+function starts(){var l=LG==="kk"?[["Екеумізге"],["Тойымды"],["Арзан"],["Ролл"],["Жаңа тағамдар"]]:[["На двоих"],["Посытнее","сытно"],["Недорого"],["Роллы"],["Новинки"]];LG==="en"&&GB&&(l=GB.c.slice());wishGet()&&l.unshift([J("То, что выбрали ночью","Түнде таңдағаным"),"то самое"]);hist()&&l.unshift([J("Как в прошлый раз","Өткен жолғыдай"),"как обычно"]);return l}
+function next(P){var l=[];if(P.A.req||P.l[0]&&P.l[0].bx){var ad=P.A.add||{},has=function(c){return P.l[0]&&P.l[0].l.some(function(p){return BX[c][0].split("#")[0]===p.i.name})};if(!has("w")&&!ad.w&&!P.A.ex.some(function(x){return/^крыл|канат/.test(x)}))l.push([J("И крылышки","Және қанатшалар"),J("и крылышки","тағы қанатшалар")]);if(!has("r")&&!ad.r)l.push([J("И фри","Және фри"),J("и фри","тағы фри")])}if(!P.n&&!P.k)l.push([J("На двоих","Екеумізге")]);l.push([J("Подешевле","Арзанырақ")],[J("Посытнее","Тойымды")]);if(!P.A.ex.length)l.push([J("Без рыбы","Балықсыз")]);if(P.n>1&&!P.k)l.push([J("С ребёнком","Баламен")]);if(P.n&&P.n<4)l.push([J("На четверых","Төртеумізге")]);else if(P.n&&P.n<6)l.push([J("На шестерых","Алты адамға")]);return l}
 /* ответ собеседника */
 function answer(box,R){
   var h=el("div","adv-h ans");R.hi&&h.appendChild(el("p","adv-s ans-hi",R.hi));
@@ -979,16 +1266,26 @@ function answer(box,R){
   if(R.ln){var u=el("div","ans-l");R.ln.forEach(function(x){var d=el("div","ans-r");d.appendChild(el("span","",x[0]));d.appendChild(el("b","",x[1]));u.appendChild(d)});h.appendChild(u)}
   if(h.children.length)box.appendChild(h);
   if(R.kits)advice(box,{t:["",""],A:{g:[],ex:[]},l:R.kits,bare:1},"");
+  if(R.br)swapBr(box,R.br);
   if(R.cart){var c=el("button","adv-m",J("Открыть корзину","Себетті ашу"));c.type="button";c.addEventListener("click",function(){openCart()});box.appendChild(c)}
-  R.go.forEach(function(g){var a=el("a","find-go",g[0]);a.href=g[1];a.addEventListener("click",function(){lg("Поиск: открыл страницу",g[0])});box.appendChild(a)});
+  R.go.forEach(function(g){var a=el("a","find-go",g[0]);a.href=url(g[1]);a.addEventListener("click",function(){lg("Поиск: открыл страницу",g[0])});box.appendChild(a)});
   if(R.home){var m=el("button","adv-m",J("Листать меню","Мәзірді ашу"));m.type="button";m.addEventListener("click",function(){closeSearchOv()});box.appendChild(m)}
   R.ch&&chips(box,starts());R.cs&&chips(box,R.cs)}
+function lines(K){var o={},k=["p","b","f","c","x"];
+  K.l.forEach(function(p){var n=p.i.name,g="x";"pbfc".split("").some(function(c){if(BX[c].some(function(y){return y.split("#")[0]===n})){g=c;return 1}});
+    var w=pname(p,0);if(g!=="x")w=w.replace(/^(?:Пицца|Ролл) /,"").replace(/ пиццасы$/,"").replace(/ pizza$/i,"").replace(/ 10 ?(?:шт|дана|pcs)/,"");(o[g]=o[g]||[]).push(w+(p.q>1?"\u00a0×\u00a0"+p.q:""))});
+  return k.filter(function(c){return o[c]}).map(function(c){return[tt(BC[c])+" ",o[c].join(", ")]})}
+var TIP=[["Запечённые ешьте первыми: тёплыми они вкуснее.","Пісірілгенін бірінші жеңіз: жылы кезінде дәмдірек."],["Холодные роллы спокойно дождутся опоздавших.","Салқын роллдар кешіккендерді сабырмен күтеді."],["Пиццы хватает на двоих, если никто не жадничает.","Ешкім қызғанбаса, бір пицца екі адамға жетеді."],["Крылышки исчезают первыми. Мы предупредили.","Қанатшалар бірінші бітеді. Ескерттік."],["Жареные роллы хрустят, пока горячие.","Қуырылған роллдар ыстық кезінде қытырлайды."]];
+function swapBr(box,b){var w=el("button","adv-m",J("Заказать там: ","Сол жерден алу: ")+bdn(b));w.type="button";w.addEventListener("click",function(){lg("Поиск: сменил филиал",branchDisplayName(b));_brPickNav(b)});box.appendChild(w)}
 function advice(box,P,q){
   if(P.help)return void box.appendChild(el("p","adv-t",X.help));
-  var j=KZ?1:0,top=el("div","adv-h");P.hi&&top.appendChild(el("p","adv-s ans-hi",P.hi));top.appendChild(el("p","adv-t",P.t[j]));
-  var sub=[];if(P.n)sub.push(X.n(P.n)+(P.k?(KZ?", ":P.k===1?" ":" и ")+X.kw(P.k):""));else if(P.k)sub.push(X.k(P.k));if(P.b)sub.push(X.b(mon(P.b)));
+  var top=el("div","adv-h");P.hi&&top.appendChild(el("p","adv-s ans-hi",P.hi));top.appendChild(el("p","adv-t",tt(P.t)));
+  var sub=[];if(P.n)sub.push(X.n(P.n)+(P.k?(LG==="kk"?", ":LG==="en"||P.k===1?" ":" и ")+X.kw(P.k):""));else if(P.k)sub.push(X.k(P.k));if(P.b)sub.push(X.b(mon(P.b)));
   sub.length&&top.appendChild(el("p","adv-s",sub.join(", ")));
   P.note&&top.appendChild(el("p","adv-s",X.note[P.note]));
+  var Z=shut();
+  if(Z)P.bare||top.appendChild(el("p","adv-s",zz(Z)+(Z.o?"":" "+J("Понравится набор, отложу его до утра.","Ұнаса, жиынтықты таңға дейін сақтап қоямын."))));
+  else if(!P.bare&&P.l[0]&&P.l[0].bx&&P.l[0].l.length>3)top.appendChild(el("p","adv-s",tt(TIP[(P.l[0].sum/10+(P.n||0))%TIP.length|0])));
   (P.A.g.length&&P.A.ex.length)&&top.appendChild(el("p","adv-s",X.ex));
   P.bare||box.appendChild(top);
   var ls=el("div","adv-l"),at=0;box.appendChild(ls);
@@ -996,13 +1293,15 @@ function advice(box,P,q){
     var c=el("div","adv"),im=el("div","adv-i"),seen={};
     K.l.forEach(function(p){if(seen[p.i.id]||im.children.length>3||!p.i.photo)return;seen[p.i.id]=1;var b=el("button"),g=el("img");b.type="button";b.setAttribute("aria-label",trn(p.i.name));g.alt="";g.decoding="async";g.onerror=function(){imgErrorRetry(g,"")};g.src=convertPhotoUrl(p.i.photo,260);b.appendChild(g);b.addEventListener("click",function(){var i=findItem(p.i.id);i&&openDetail(i)});im.appendChild(b)});
     im.className+=" n"+im.children.length;c.appendChild(im);
-    c.appendChild(el("p","adv-n",(P.mix?X.n(K.n)+". ":"")+TT[K.t][j]));
-    c.appendChild(el("p","adv-x",K.l.map(function(p){return pname(p,K.l.length<3&&p.q<2)+(p.q>1?"\u00a0×\u00a0"+p.q:"")}).join(K.l.length<3?". ":", ")));
+    c.appendChild(el("p","adv-n",(P.mix?X.n(K.n)+". ":"")+tt(TT[K.t])));
+    if(K.bx&&K.l.length>3)lines(K).forEach(function(x){var q=el("p","adv-x adv-g");q.appendChild(el("span","",x[0]));q.appendChild(D.createTextNode(x[1]));c.appendChild(q)});
+    else c.appendChild(el("p","adv-x",K.l.map(function(p){return pname(p,K.l.length<3&&p.q<2)+(p.q>1?"\u00a0×\u00a0"+p.q:"")}).join(K.l.length<3?". ":", ")));
     var ex=[];if(K.n>2&&!P.k)ex.push(X.per(mon(Math.ceil(K.sum/K.n/10)*10)));if(K.sum>=_freeFrom()||K.nf)ex.push(X.free);
     ex.length&&c.appendChild(el("p","adv-x",ex.join(". ")));
-    var f=el("div","adv-f"),a=el("button","adv-b",X.add);a.type="button";a.addEventListener("click",function(){take(K)});f.appendChild(el("span","",mon(K.sum)+" ₸"));f.appendChild(a);c.appendChild(f);ls.appendChild(c)});at+=3}
+    var f=el("div","adv-f"),night=Z&&!Z.o,a=el("button","adv-b",night?K.w?J("Отложено","Сақталды"):J("Отложить","Сақтау"):X.add);a.type="button";a.addEventListener("click",function(){if(!shut()||Z&&Z.o)return K.w&&wishDel(),take(K);wishSet(K);[].forEach.call(ls.querySelectorAll(".adv-b"),function(b){b.textContent=J("Отложить","Сақтау")});a.textContent=J("Отложено","Сақталды");var y=c.querySelector(".adv-ok")||c.insertBefore(el("p","adv-x adv-ok"),c.lastChild);y.textContent=J("Запомнил. Откройте поиск после "+Z.h+", набор будет ждать.","Есте сақтадым. "+Z.h+"-ден кейін іздеуді ашыңыз, жиынтық күтіп тұрады.")});f.appendChild(el("span","",mon(K.sum)+" ₸"));f.appendChild(a);c.appendChild(f);ls.appendChild(c)});at+=3}
   page();
   if(P.l.length>at){var m=el("button","adv-m",X.more);m.type="button";m.addEventListener("click",function(){page();lg("Поиск: ещё варианты",q.trim().toLowerCase());P.l.length>at||m.parentNode.removeChild(m)});box.appendChild(m)}
+  Z&&Z.o&&swapBr(box,Z.o);
   P.bare||chips(box,next(P))
 }
 var Y=0,on=false,last="",lt=0,logged="";
@@ -1028,29 +1327,41 @@ function other(q){ /* блюдо есть, но его готовит друго
   }catch(e){}
   return null
 }
-function setQ(v){var i=$("searchInput");i.value=v;menu(v);try{i.focus({preventScroll:true})}catch(e){}}
+var UN=[["Не совсем понял","Толық түсінбедім"],["Тут я сдаюсь","Бұл жерде жеңілдім"],["Такое блюдо не готовим и такого вопроса не знаю","Мұндай тағам да, мұндай сұрақ та маған таныс емес"]];
+/* «здраствуйте а можна заказать питсу» → «питсу» */
+var CL="здравствуйте привет пожалуйста можно хочу хотим хотелось заказать закажу скажите подскажите дайте короче вообще какие какой какая есть купить срочно добрый день вечер очень сейчас сегодня просто".split(" ");
+function tidy(q){return fold(q).replace(/ (?:че|чо|что|шо|как) (?:там )?(?:по|насчет|с) (?=\S)/," ").trim().split(" ").filter(function(w){return!(w.length<3&&!/^\d/.test(w))&&!/^(?:чет|ченить|бля\S*|сука|нахуй|типа|типо|просто|давайте|давай|мне|нам|вам|вас|для|или|это|там|тут|уже|еще|ваще|ребят\S*|друзья)$/.test(w)&&!CL.some(function(c){return w===c||w.length>4&&c.length>4&&w[0]===c[0]&&dist(w,c,2)<=(c.length>7?2:1)})}).join(" ")}
+function any0(R){return R.main.length}
+var FL=null;
+function setQ(v){var i=$("searchInput");i.value=v;FL=LG;menu(v);FL=null;try{i.focus({preventScroll:true})}catch(e){}}
 function menu(q){
   var mc=$("menuContent");if(!mc)return;
-  q=String(q||"").slice(0,140);
-  if(!words(q).length){if(on)off();return}
+  q=emo(String(q||"").slice(0,140));
+  if(!words(q).length){if(on)off();else{var b0=$("findBox");if(b0&&b0.className){b0.innerHTML="";b0.className=""}}return}
   try{menuFlush();lazyLayoutOff()}catch(e){}
   var box=$("findBox");if(!box){box=el("div");box.id="findBox";box.setAttribute("aria-live","polite");mc.parentNode.insertBefore(box,mc)}
   if(!on){on=true;Y=W.scrollY||0}
-  var P=null,A=null,hi="",q0=q;
+  var P=null,A=null,hi="",q0=q,lg0=FL||lang(q);last0=q;
+  if(lg0==="en"&&!GB)enLoad();setLg(lg0);if(LG==="en"&&/[a-z]/i.test(q))q=ru(q);
+  faqLoad();if(lg0==="en"&&enw===1)wait=1;
   try{
     A=more(q,menuData);var N=A?null:refine(q,model(menuData).E);if(N)P=advise(q,menuData,N);
     if(!P){A=A||talk(q,menuData);
       if(A&&A.help){P=A;A=null}
       else if(A&&A.pass){hi=A.hi;q=A.q.trim();A=null}
-      if(A&&A.adv){P=advise(A.adv,menuData,A.min?Object.assign(read(fold(A.adv),model(menuData).E,1),{min:A.min}):null);if(P&&!A.t){A=null}}
+      if(A&&A.av)P=advise(q,menuData,A.av);
+      else if(A&&A.adv){P=advise(A.adv,menuData,A.min?Object.assign(read(fold(A.adv),model(menuData).E,1),{min:A.min}):null);if(P&&!A.t){A=null}}
       else if(!A&&!P)P=advise(q,menuData)}
     if(P&&!P.help){if(hi)P.hi=hi;keep(q,P)}
     if(A&&A.key==="order")OX={q:A.q||q,ts:Date.now()}
   }catch(e){}
   var R=A?{main:A.ids?A.ids.slice(0,24):A.food?ask(q,menuData).main:[],more:[],go:[],h:"ok"}:P?{main:P.food?P.food.main:[],more:[],go:[],h:"ok"}:ask(q,menuData),O=P||A?null:other(q),pos=Object.create(null),n=0;
   if(A&&A.key==="no"&&(O=other(q.replace(/^(?:а\s+)?(?:у вас\s+)?(?:есть(?:\s+ли)?|сколько стоит)\s+/i,"")))){A=null;R={main:[],more:[],go:[],h:"none"}}
-  if(!A&&!P&&!O&&!R.go.length&&(unk(q,R)||R.h==="none"&&words(q).length>1)){ /* не поняли: честно говорим и всё равно помогаем */
-    A={key:"?",t:J("Не совсем понял","Толық түсінбедім"),p:[J("Напишите проще: блюдо, сколько вас или сумму. Ответы на вопросы есть в Seven Гид.","Қарапайым жазыңыз: тағам, нешеусіз немесе сома. Сұрақтардың жауабы Seven Гидте.")],go:[[J("Открыть Seven Гид","Seven Гидті ашу"),"faq/"]],ch:1};R={main:[],more:[],go:[],h:"ok"}}
+  if(!A&&!P&&!O&&!R.named){var cq=tidy(q);if(cq&&cq!==fold(q).trim()){var R2c=ask(cq,menuData);if(R2c.named||R2c.go.length)R=R2c}}
+  var hs=!A&&!P||A&&A.key==="no"?hints(q0):[];if(hs.length&&A&&A.key==="no")A=null;
+  if(!A&&!P&&!O&&!R.go.length&&hs.length&&(unk(q,R)||R.h==="none")){A={key:"?",t:"",p:[],go:[],cs:[]};R={main:[],more:[],go:[],h:"ok"}}
+  else if(!A&&!P&&!O&&!R.go.length&&(unk(q,R)||R.h==="none"&&words(q).length>1)){ /* не поняли: честно говорим и всё равно помогаем */
+    A={key:"?",t:tt(UN[words(q).join("").length%UN.length]),p:[J("Напишите проще: блюдо, сколько вас или сумму. Ответы на вопросы есть в Seven Гид.","Қарапайым жазыңыз: тағам, нешеусіз немесе сома. Сұрақтардың жауабы Seven Гидте.")],go:[[J("Открыть Seven Гид","Seven Гидті ашу"),"faq/"]],ch:1};R={main:[],more:[],go:[],h:"ok"}}
   if(!A&&!P&&R.main.length)DX={q:q.trim(),l:R.main.slice(),ts:Date.now()};
   if(!A&&P&&!P.help&&(P.key==="bday"||P.n>12||P.A.big))R.go=[GO.map(function(g){return g[2]}).indexOf("faq/#s9")];
   if(O&&(R.h==="none"||R.h==="alt")&&!R.go.length){R.main=[];R.more=[];R.h="none"}
@@ -1058,31 +1369,32 @@ function menu(q){
   mc.classList.add("srch","items-grid");D.body.classList.add("srch-on");
   [].forEach.call(mc.querySelectorAll(".item-card"),function(c){var p=pos[c.dataset.id];c.style.display=p?"":"none";c.style.order=p||"";p&&c.classList.add("visible")});
   var d=$("findMore");if(R.more.length){if(!d){d=el("div","find-more",T.more);d.id="findMore"}d.parentNode!==mc&&mc.appendChild(d)}else d&&d.parentNode.removeChild(d);
-  box.innerHTML="";var ob=$("findBr");ob&&ob.parentNode.removeChild(ob);
+  box.innerHTML="";box.className="";hs.length&&chips(box,hs.map(function(x){return[x]}));if(!A&&!P&&any0(R)&&shut())box.appendChild(el("p","adv-s ans-0",zz(shut())));var ob=$("findBr");ob&&ob.parentNode.removeChild(ob);
   var any=R.main.length,h=any?(R.h==="ok"?T.n(any+R.more.length):T[R.h]):R.go.length||O?"":T.none(q.trim());
   if(hi&&!P&&!A)box.appendChild(el("p","adv-s ans-hi ans-0",hi));
   if(A){h="";answer(box,A);if(P&&!P.help){P.bare=1;advice(box,P,q)}any&&(A.also||A.food)&&box.appendChild(el("p","find-h find-h2",A.also||X.also))}
   else if(P){h="";advice(box,P,q);any&&box.appendChild(el("p","find-h find-h2",X.also))}
   h&&box.appendChild(el("p","find-h",h));
-  R.go.forEach(function(g){var a=el("a","find-go",GO[g][KZ?1:0]);a.href=GO[g][2];a.addEventListener("click",function(){lg("Поиск: открыл страницу",GO[g][0])});box.appendChild(a)});
-  if(O){var w=el("button","find-go find-br"),x=el("span","",T.at+branchDisplayName(O.b)+": "+O.l.slice(0,3).map(function(i){return trn(i.name)}).join(", "));w.type="button";w.appendChild(x);w.appendChild(el("em","",T.open));
-    if(KZ)x.textContent=T.at+branchDisplayName(O.b)+". "+O.l.slice(0,3).map(function(i){return trn(i.name)}).join(", ");
-    w.addEventListener("click",function(){lg("Поиск: сменил филиал",branchDisplayName(O.b));_brPickNav(O.b)});w.id="findBr";any?mc.appendChild(w):box.appendChild(w)}
+  R.go.forEach(function(g){var a=el("a","find-go",tt(GO[g]));a.href=url(GO[g][2]);a.addEventListener("click",function(){lg("Поиск: открыл страницу",GO[g][0])});box.appendChild(a)});
+  if(O){var w=el("button","find-go find-br"),x=el("span","",T.at+bdn(O.b)+": "+O.l.slice(0,3).map(function(i){return trn(i.name)}).join(", "));w.type="button";w.appendChild(x);w.appendChild(el("em","",T.open));
+    if(LG==="kk")x.textContent=T.at+bdn(O.b)+". "+O.l.slice(0,3).map(function(i){return trn(i.name)}).join(", ");
+    w.addEventListener("click",function(){lg("Поиск: сменил филиал",bdn(O.b));_brPickNav(O.b)});w.id="findBr";any?mc.appendChild(w):box.appendChild(w)}
   if(!P&&!A&&!any&&!R.go.length&&!O){var c=el("div","find-ch");T.ch.forEach(function(t){var b=el("button","",t);b.type="button";b.addEventListener("click",function(){setQ(t)});c.appendChild(b)});box.appendChild(c)}
   if(q!==last)W.scrollTo({top:0,behavior:"instant"});
   q=q0;last=q;clearTimeout(lt);
   /* что ищут гости — в журнал; длинные цифры (телефоны) не пишем */
   lt=setTimeout(function(){var v=q.trim().toLowerCase();if(v.length<2||v===logged||/\d{6}/.test(v.replace(/\D/g,"")))return;logged=v;
     var z=R.h==="none"?(O?" (в другом филиале)":R.go.length?" (вопрос)":" (ничего не нашли)"):R.h==="alt"?" (нет в меню, показали похожее)":R.h==="like"?" (с ошибкой, поняли)":"";
-    if(A)z=A.key==="?"?" (не поняли)":" (ответили: "+A.key+")";
+    if(A)z=A.key==="?"?" (не поняли)":" (ответили: "+A.key+(LG!==PG?", "+LG:"")+")";
     else if(P)z=P.help?"":" (собрали набор: "+P.key+(P.n?", "+P.n+" чел.":"")+(P.b?", до "+P.b:"")+")";
     lg("Искал в меню",v+z);try{logStat("search",v+z)}catch(e){}},1200)
 }
+function hail(){var w=!on&&!shut()&&wishAns(menuData),c0=W.closeSearchOv;if(!w)return;if(c0&&!c0._f){W.closeSearchOv=function(){c0();if(on)menu("")};W.closeSearchOv._f=1}menu("то самое");lg("Поиск: показал отложенное с ночи","");}
 function lg(a,b){try{logGuestEvent(a,b)}catch(e){}}
 if(D.addEventListener){
   D.addEventListener("keydown",function(e){var t=e.target;if(e.key==="Enter"&&t&&(t.id==="searchInput"||t.id==="spQ")){e.preventDefault();t.blur()}});
   /* листаешь результаты — клавиатура не мешает */
   D.addEventListener("touchmove",function(e){var a=D.activeElement;if(on&&a&&a.id==="searchInput"&&!(e.target.closest&&e.target.closest(".search-ov-bar")))a.blur()},{passive:true})
 }
-W.STFind={make:make,SYN:SYN,STOP:STOP,words:words,norm:norm,swap:swap,ask:ask,advise:advise,talk:talk,refine:refine,keep:keep,more:more,_m:function(M){return model(M).E},_u:unk,_ox:function(x,d){OX=x?{q:x,ts:Date.now()}:null;if(d)DX=d},_fd:function(x){FD=x},menu:menu,warm:function(){try{if(!on){CX=DX=OX=null}faqLoad();var i=$("searchInput");if(i&&i.value&&!on)return menu(i.value);ask("пицца",menuData);other("пицца")}catch(e){}},set:setQ,GO:GO,price:price,KZ:KZ};
+W.STFind={make:make,SYN:SYN,STOP:STOP,words:words,norm:norm,swap:swap,ask:ask,advise:advise,talk:talk,refine:refine,keep:keep,more:more,_m:function(M){return model(M).E},_u:unk,_ox:function(x,d){OX=x?{q:x,ts:Date.now()}:null;if(d)DX=d},_fd:function(x){FDA=x},en:function(x){GB=x;enw=3;if(on&&last)menu(last)},lang:function(q){setLg(lang(q));return LG},_ru:ru,_parts:parts,menu:menu,warm:function(){try{if(!on){CX=DX=OX=null}faqLoad();var i=$("searchInput");if(i&&i.value&&!on)return menu(i.value);LG=PG;setLg(PG);FL=PG;hail();FL=null;ask("пицца",menuData);other("пицца")}catch(e){}},set:setQ,GO:GO,price:price,KZ:KZ};
 }(typeof window==="undefined"?globalThis:window);
