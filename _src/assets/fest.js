@@ -1,53 +1,12 @@
-/* Праздники: полоса сверху + окна (Новый год, Наурыз). Подключается синхронно в начале #appShell. */
-/* Праздничная полоса сверху (Уральск, без имён): 01–07.01 — «С Новым годом»; 21–23.03 — Наурыз. Проверка: ?bar=new|nz */
+/* Праздники: полоса сверху + окно на Наурыз. Страница грузит файл только 21–23.03.2027. */
+/* Праздничная полоса сверху (Уральск, без имён): 21–23.03 — Наурыз. Проверка: ?bar=nz */
 !function(){var kk=document.documentElement.lang==="kk",q=location.search,P=[ 
- ["new",1798743600000,1799348400000,"#5a0c1f","#f3d27e",kk?"Жаңа жылыңызбен!":"С Новым годом!"],
  ["nz",1805569200000,1805828400000,"#c8102e","#fff",kk?"Наурыз құтты болсын! Ұлыс оң болсын!":"С праздником Наурыз! Наурыз құтты болсын!"]],
  m=/[?&]bar=(\w+)/.exec(q),n=Date.now(),p=null;if(/[?&]paint=1/.test(q))return;
 P.forEach(function(x){if(m?m[1]===x[0]:n>=x[1]&&n<x[2])p=x});if(!p)return;
 var b=document.createElement("div");b.className="ann";b.id="annBar";b.setAttribute("role","note");b.style.cssText="background:"+p[3]+";color:"+p[4]+";font-weight:400;white-space:normal;text-align:center;line-height:1.3;height:auto;min-height:36px;padding:8px 18px;font-size:.72rem";
 b.textContent=p[5];var sh=document.getElementById("appShell");if(!sh)return;sh.insertBefore(b,sh.firstChild);
 /* высота полосы сверху: шапка и распорка под ней (navSpacer) сдвигаются через --bar-h; отступ у #appShell не нужен — иначе место учитывается дважды */function sz(){document.documentElement.style.setProperty("--bar-h",b.offsetHeight+"px");try{typeof updateSearchTop=="function"&&updateSearchTop()}catch(x){}}sz();addEventListener("resize",sz)}();;
-/* Новогоднее поздравление: 01.01.2027 00:00 – 02.01 23:59 (Уральск), на каждом заходе. Один тёплый текст для всех: без имён и без числа заказов. Проверка: ?ny=new */
-!function(){var B=1798743600000,C=1798916400000,kk=document.documentElement.lang==="kk",q=location.search;
-if(/[?&]paint=1/.test(q))return;if(!/[?&]ny=new/.test(q)&&(Date.now()<B||Date.now()>=C))return;
-var T=kk?{new:"Жаңа жылыңызбен!", sig:"Ыстық ықыласпен, Seven Times командасы",btn:"Рахмет"}
- :{new:"С Новым годом!", sig:"С теплом, команда Seven Times",btn:"Спасибо"};
-var VV=["Спасибо, что в этом году вы были с нами — за каждую встречу, тёплые слова и доверие. Пусть 2027-й будет щедрым на радость, здоровье и тёплые встречи с близкими за общим столом."];function pk(a,k){var l=-1;try{l=+localStorage.getItem(k)}catch(e){}var i=Math.floor(Math.random()*a.length);if(a.length>1&&i===l)i=(i+1)%a.length;try{localStorage.setItem(k,String(i))}catch(e){}return a[i]}
-function go(){var t1=pk(VV,"st_nyv");
- var st=document.createElement("style");st.textContent=
- ".ny-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,4,6,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .35s}.ny-ov.on{opacity:1}"+
- ".ny-c{position:relative;overflow:hidden;width:100%;max-width:330px;border-radius:22px;padding:46px 24px 22px;text-align:center;color:#fff;background:radial-gradient(120% 80% at 50% 0%,#7a1530 0%,#4a0a1a 55%,#2a0510 100%);box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 0 0 1px rgba(233,196,106,.35);transform:translateY(12px) scale(.98);transition:transform .4s cubic-bezier(.16,1,.3,1)}"+
- ".ny-ov.on .ny-c{transform:none}"+
- ".ny-gl{position:absolute;left:0;right:0;top:0;height:40px;pointer-events:none}.ny-gl svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}"+
- ".ny-gl b{position:absolute;width:9px;height:12px;margin-left:-4.5px;border-radius:50% 50% 45% 45%;animation:nyTw 2.4s ease-in-out infinite}"+
- "@keyframes nyTw{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.35;filter:brightness(.7)}}"+
- ".ny-in{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden}.ny-in i{position:absolute;top:-8px;border-radius:50%;background:#fff;animation:nyFall2 linear infinite}"+
- "@keyframes nyFall2{to{transform:translate3d(14px,520px,0)}}"+
- ".ny-y{position:relative;font-size:58px;font-weight:200;letter-spacing:.06em;line-height:1;background:linear-gradient(100deg,#9c7425 0%,#e9c46a 30%,#fff3c4 45%,#e9c46a 60%,#9c7425 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#e9c46a;animation:nyGold 4s ease-in-out infinite}"+
- "@keyframes nyGold{0%,100%{background-position:100% 0}50%{background-position:0 0}}"+
- ".ny-sp{position:absolute;color:#f6dc8c;font-size:12px;animation:nyTw 1.8s ease-in-out infinite}"+
- ".ny-l{width:40px;height:1px;background:linear-gradient(90deg,transparent,#e9c46a,transparent);margin:14px auto 14px}"+
- ".ny-h{position:relative;font-size:19px;font-weight:500;letter-spacing:-.01em;line-height:1.3}.ny-t{position:relative;margin-top:10px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.82)}"+
- ".ny-s{position:relative;margin-top:14px;font-size:12px;color:#e9c46a;letter-spacing:.04em}"+
- ".ny-b{position:relative;width:100%;margin-top:20px;padding:14px 0;border:0;border-radius:12px;background:linear-gradient(180deg,#f3d27e,#d9ae4f);color:#3a0814;font:500 16px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(217,174,79,.35)}"+
- "@media (prefers-reduced-motion:no-preference){.ny-ov{transition-duration:.35s!important}.ny-c{transition-duration:.4s!important}.ny-y{animation-duration:4s!important}.ny-gl b,.ny-sp{animation-duration:var(--d)!important;animation-delay:var(--dl)!important}.ny-in i{animation-duration:var(--d)!important;animation-delay:var(--dl)!important}}"+
- "@media (prefers-reduced-motion:reduce){.ny-in{display:none}}";
- document.head.appendChild(st);
- var ov=document.createElement("div");ov.className="ny-ov";ov.setAttribute("role","dialog");
- ov.innerHTML='<div class="ny-c"><div class="ny-in"></div><div class="ny-gl"><svg viewBox="0 0 330 40" preserveAspectRatio="none"><path d="M0 6 Q41 30 82 10 Q124 30 165 10 Q206 30 248 10 Q289 30 330 6" fill="none" stroke="#2f5a2a" stroke-width="1.6"/></svg></div>'+
-  '<div class="ny-y">2027<span class="ny-sp" style="left:-14px;top:2px">✦</span><span class="ny-sp" style="right:-12px;top:30px">✦</span></div><div class="ny-l"></div><div class="ny-h"></div><div class="ny-t"></div><div class="ny-s"></div><button class="ny-b"></button></div>';
- var cols=["#ffd36b","#ff4d5e","#5fd17a","#fff4d6","#6cc4ff"],gl=ov.querySelector(".ny-gl"),xs=[6,15,25,35,44,56,65,75,85,94];
- xs.forEach(function(x,i){var b=document.createElement("b"),c=cols[i%cols.length],ph=(x%25)/25,y=6+Math.sin(ph*Math.PI)*12;b.style.cssText="left:"+x+"%;top:"+(y+3).toFixed(1)+"px;background:"+c+";box-shadow:0 0 8px 2px "+c;var d=(1.6+Math.random()*1.6).toFixed(1)+"s",l="-"+(Math.random()*2).toFixed(1)+"s";b.style.setProperty("--d",d);b.style.setProperty("--dl",l);b.style.animationDuration=d;b.style.animationDelay=l;gl.appendChild(b)});
- ov.querySelectorAll(".ny-sp").forEach(function(s,i){s.style.setProperty("--d",(1.6+i*.5)+"s");s.style.setProperty("--dl","-"+i*.7+"s")});
- var sn=ov.querySelector(".ny-in");for(var i=0;i<22;i++){var f=document.createElement("i"),z=(1.5+Math.random()*2.5).toFixed(1),d=(6+Math.random()*7).toFixed(1)+"s",l="-"+(Math.random()*12).toFixed(1)+"s";
-  f.style.cssText="left:"+(Math.random()*100).toFixed(1)+"%;width:"+z+"px;height:"+z+"px;opacity:"+(.3+Math.random()*.5).toFixed(2);f.style.setProperty("--d",d);f.style.setProperty("--dl",l);f.style.animationDuration=d;f.style.animationDelay=l;sn.appendChild(f)}
- var x=ov.querySelectorAll(".ny-t");ov.querySelector(".ny-h").textContent=T.new;x[0].textContent=t1;ov.querySelector(".ny-s").textContent="— "+T.sig;ov.querySelector(".ny-b").textContent=T.btn;
- document.body.appendChild(ov);
- requestAnimationFrame(function(){ov.classList.add("on")});
- function close(){ov.classList.remove("on");setTimeout(function(){ov.remove()},350)}
- ov.querySelector(".ny-b").onclick=close;ov.addEventListener("click",function(e){if(e.target===ov)close()})}
-function run(){setTimeout(go,1500)}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",run):run()}();;
 /* Наурыз: окно-поздравление 21.03.2027 00:00 – 23.03 23:59 (Уральск). Без имён. Каждый заход, один тёплый текст для всех. Проверка: ?nz=1 */
 !function(){var A=1805569200000,B=1805828400000,kk=document.documentElement.lang==="kk",q=location.search;if(/[?&]paint=1/.test(q))return;
 var t=/[?&]nz=1/.test(q),n=Date.now();if(!t&&(n<A||n>=B))return;var K="st_nz27";
