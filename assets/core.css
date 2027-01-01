@@ -267,6 +267,9 @@ body:not(.srch-on) #findBox{display:none}
 .adv-x{margin:5px 4px 0;color:#6e6e73;font-size:.84rem;line-height:1.45}
 .adv-f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:auto 4px 0;padding-top:14px;color:#1d1d1f;font-size:1.06rem}
 .adv-b{min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#7a1128;color:#fff;font-size:.92rem;font-weight:400;cursor:pointer}
+.adv-g{margin-top:4px;color:#1d1d1f}.adv-g span{color:#6e6e73}
+.adv-ok{color:#1d1d1f}
+.ans-0{margin:2px 0 12px}
 .adv-m{display:block;width:100%;min-height:48px;margin:12px 0 10px;border:0;border-radius:14px;background:#e8e8ed;color:#1d1d1f;font-size:.92rem;font-weight:400;cursor:pointer}
 .find-h2{margin-top:22px}
 .adv-l+.find-go{margin-top:12px}
