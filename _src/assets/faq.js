@@ -25,6 +25,7 @@ function show(id){
   [].forEach.call(D.querySelectorAll(".sp-v"),function(v){v.hidden=v!==t});
   if(title)title.textContent=t.id==="spHome"?T0:(t.getAttribute("data-t")||T0);
   [].forEach.call(t.querySelectorAll(".sp-it.open"),function(x){x!==item&&setOpen(x,false)});
+  if(t.classList.contains("sp-solo")){var so=t.querySelector(".sp-it");so&&setOpen(so,true);window.scrollTo(0,0);return}
   if(item){window.scrollTo(0,0);openItem(item,true)}else window.scrollTo(0,0);
 }
 function route(){show(location.hash.slice(1))}
