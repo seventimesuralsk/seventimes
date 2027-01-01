@@ -270,3 +270,13 @@ body:not(.srch-on) #findBox{display:none}
 .adv-m{display:block;width:100%;min-height:48px;margin:12px 0 10px;border:0;border-radius:14px;background:#e8e8ed;color:#1d1d1f;font-size:.92rem;font-weight:400;cursor:pointer}
 .find-h2{margin-top:22px}
 .adv-l+.find-go{margin-top:12px}
+/* разговор в поиске */
+.ans-hi{margin:0 0 4px}
+.ans-0{margin:4px 2px 12px}
+.ans-l{margin:14px 0 0;border-radius:14px;background:#fff;overflow:hidden}
+.ans-r{display:flex;justify-content:space-between;gap:16px;padding:14px 16px;color:#1d1d1f;font-size:.94rem;line-height:1.4}
+.ans-r+.ans-r{border-top:1px solid #e8e8ed}
+.ans-r b{flex:none;max-width:46%;color:#6e6e73;font-weight:400;text-align:right}
+.ans-c{margin:4px 0 14px}
+.ans-w{display:flex;align-items:center;justify-content:center;background:#7a1128;color:#fff;text-decoration:none}
+.adv-l+.ans-c,.adv-m+.ans-c{margin-top:14px}
