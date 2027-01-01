@@ -866,3 +866,5 @@ body.srch-on #dkNow{display:none!important}
 .adv-l{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .adv{padding:16px 16px 20px;border-radius:24px}
 .adv-m{width:auto;padding:0 28px;margin:20px 0;border-radius:999px}
+.ans-l,#findBox .adv-m{max-width:680px}
+.ans-r{padding:18px 22px;font-size:1.02rem}
