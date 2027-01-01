@@ -860,3 +860,9 @@ html[data-page=verified] #vfBody{max-width:620px;margin:0 auto;padding:24px 0 56
 .search-x{width:48px;font-size:1.5rem}
 body.srch-on #dkNow{display:none!important}
 #menuContent.srch>.find-br{grid-column:1/-1}
+.adv-t{font-size:2rem}
+.adv-s{font-size:1rem}
+.adv-h{margin-bottom:24px}
+.adv-l{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.adv{padding:16px 16px 20px;border-radius:24px}
+.adv-m{width:auto;padding:0 28px;margin:20px 0;border-radius:999px}
