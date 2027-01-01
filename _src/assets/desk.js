@@ -343,7 +343,6 @@ function init(){
  mc&&mc.addEventListener("transitionend",function(e){var c=e.target;if(e.propertyName==="opacity"&&c.classList&&c.classList.contains("item-card"))c.style.removeProperty("--dkd")});
  menuPass();
  var cb=$("#cartBody");cb&&new MutationObserver(thumbs).observe(cb,{childList:true});thumbs();
- var si=$("#searchInput");si&&si.addEventListener("input",function(){var m=$("#menuContent");if(!si.value.trim()||!m)return;var top=m.getBoundingClientRect().top;if(top>navOff()+120||top<-40)scrollTo({top:top+scrollY-navOff()-64,behavior:"instant"})});
  detailX();reveal();bookSync();profHash();pfPage();
  var yr=$("#dkYr");yr&&(yr.textContent=new Date().getFullYear());
  document.addEventListener("keydown",esc);

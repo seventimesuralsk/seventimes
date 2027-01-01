@@ -849,3 +849,14 @@ html[data-page=verified] #vfBody{max-width:620px;margin:0 auto;padding:24px 0 56
 
 #dkNow #promoCarousel:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
 #dkNow #promoCarousel:has(>:nth-child(3)) #promoCard-jan{--s:clamp(84px,9.4vw,136px)}
+/* поиск: результаты одной сеткой во всю ширину, без бокового меню */
+#menuContent.srch{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px;padding-top:0;align-items:stretch}
+#menuContent.srch>*{grid-column:auto}
+#menuContent.srch>.find-more{grid-column:1/-1;margin:28px 0 0;font-size:1.3rem;color:var(--dk-ink)}
+#findBox{max-width:var(--dk-max);margin:0 auto;padding:124px var(--dk-pad) 8px;background:transparent}
+.find-h{font-size:1.06rem;margin-bottom:24px}
+.find-go{max-width:680px;border-radius:20px;padding:20px 48px 20px 22px;font-size:1.02rem}
+.search-ov-bar .search-input{padding-right:48px!important}
+.search-x{width:48px;font-size:1.5rem}
+body.srch-on #dkNow{display:none!important}
+#menuContent.srch>.find-br{grid-column:1/-1}
