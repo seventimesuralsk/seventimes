@@ -762,12 +762,11 @@ var wait=0;
 /* первая мысль ответа — крупно, остальное — строкой ниже */
 function two(a){var s=a.replace(/([.!?])\s+/g,"$1\u0001").split("\u0001"),t=s.shift();while(s.length&&t.length<14)t+=" "+s.shift();if(t.length>110)return null;return[t.replace(/\.$/,""),s.join(" ")]}
 var LK={"2-0":["Забронировать столик","Үстел брондау","booking/"],"2-14":0,"2-1":0,"2-3":0,"2-5":0,"3-10":0,"2-12":0,"6-1":["Вакансии","Бос жұмыс орындары","vacancy/"],"5-1":["Карта лояльности","Лоялдық карта","loyalty/"],"5-10":["Карта лояльности","Лоялдық карта","loyalty/"],"5-13":["Открыть «Перезагрузку»","«Перезагрузканы» ашу","perezagruzka/"]};
-var WAQ={"1-6":1,"1-17":1,"4-11":1,"4-9":1,"1-7":1,"1-11":1,"1-10":1,"4-0":1,"0-4":1,"2-15":1,"2-13":1,"2-14":1,"4-5":1};
-var WAL=J("Отвечаем в WhatsApp каждый день с 12:00 до 01:30.","WhatsApp-та күн сайын 12:00-ден 01:30-ға дейін жауап береміз.");
 function qa(id){var x=FD&&FD[id],R={key:"q"+id,t:"",p:[],go:[]},z=x&&two(x.a);
   if(!x){wait=1;faqLoad();R.t="";R.go=[[J("Ответ в Seven Гид","Жауабы Seven Гидте"),"faq/#q"+id]];return R}
   if(z){R.t=z[0];z[1]&&R.p.push(z[1])}else{R.t=x.q;R.p.push(x.a)}
-  var l=LK[id]===0?LK["2-0"]:LK[id];l&&R.go.push([l[KZ?1:0],l[2]]);if(WAQ[id])R.wa=1;
+  var l=LK[id]===0?LK["2-0"]:LK[id];l&&R.go.push([l[KZ?1:0],l[2]]);
+  if(id==="3-7"){R.go=[[J("Сообщить о забытой вещи","Ұмытылған зат туралы хабарлау"),"faq/#q3-7"]];return R}
   R.go.push([J("Все ответы в Seven Гид","Seven Гидтегі барлық жауап"),"faq/#q"+id]);return R}
 function hist(){try{var h=JSON.parse(localStorage.getItem("st_order_history")||"[]");return h[0]&&h[0].itemsList&&h[0].itemsList.length?h[0]:null}catch(e){return null}}
 function csum(){try{return cart.length?cartTotal():0}catch(e){return 0}}
@@ -785,16 +784,16 @@ function gapKits(M,gap){
 var rxSize=/ (?:сколько|канша|штук\S*|шт|кусоч\S*|кусков|куска|грамм\S*|гр|см|сантиметр\S*|порци\S*|какой|какая|какого|какие|размер\S*|вес\S*|диаметр\S*|больш\S*|граммовк\S*|на|в|у|человек\S*|персон\S*|чел|людей|адамга|самые|самая)(?= )/g;
 function own(id,M,t){
   var c=csum(),F=free(),R={key:id,t:"",p:[],go:[]},h,g;
-  if(id==="grief"){R.t=J("Соболезнуем","Көңіл айтамыз");R.p=[J("Если нужен обед для близких, напишите нам заранее, всё обсудим.","Жақындарыңызға ас керек болса, алдын ала жазыңыз, бәрін ақылдасамыз.")];R.wa=1;return R}
-  if(id==="broken"){R.t=J("Обновите страницу","Бетті жаңартыңыз");R.p=[J("Если не помогло, напишите нам в WhatsApp, что хотели заказать. Примем там.","Көмектеспесе, не тапсырыс бергіңіз келгенін WhatsApp-қа жазыңыз. Сонда қабылдаймыз.")];R.wa=1;return R}
-  if(id==="note"){R.t=J("Допишите это в WhatsApp","Мұны WhatsApp-қа жазыңыз");R.p=[J("Заказ приходит к нам туда. Напишите одной строкой в том же чате.","Тапсырыс бізге сонда келеді. Сол чатқа бір жолмен жазыңыз.")];R.wa=1;return R}
+  if(id==="grief"){R.t=J("Соболезнуем","Көңіл айтамыз");R.p=[J("Если хотите собрать близких у нас, столик лучше забронировать заранее.","Жақындарыңызды бізде жинағыңыз келсе, үстелді алдын ала брондаған дұрыс.")];R.go=[[LK["2-0"][KZ?1:0],LK["2-0"][2]]];return R}
+  if(id==="broken"){R.t=J("Обновите страницу","Бетті жаңартыңыз");R.p=[J("Корзина сохранится. Если не помогло, откройте сайт в другом браузере.","Себет сақталады. Көмектеспесе, сайтты басқа браузерде ашыңыз.")];return R}
+  if(id==="note"){R.t=J("Допишите это к заказу","Мұны тапсырысқа қосып жазыңыз");R.p=[J("Одной строкой в том же чате, куда отправляете заказ.","Тапсырысты жіберетін чатқа бір жолмен жазыңыз.")];return R}
   if(id==="juice"){R.t=J("Такого напитка у нас нет","Бізде мұндай сусын жоқ");R.p=[J("Вот что есть холодного.","Міне, бар салқын сусындар.")];R.ids=[];Object.keys(M).forEach(function(k){if(/^(Напитки|Лимонады)/.test(k))R.ids=R.ids.concat(M[k].filter(kid))});return R}
   if(id==="ready"){R.t=J("Готовим от 15–20 минут","15–20 минуттан бастап дайындаймыз");R.p=[J("Комбо и сеты от 30 минут. С доставкой обычно 60–90 минут.","Комбо мен сеттер 30 минуттан. Жеткізумен әдетте 60–90 минут.")];return R}
   if(id==="size"){var sz=foodOf(t.replace(rxSize," "),M);if(!sz)return null;var sl=sz.main.filter(kid).slice(0,6);if(!sl.length)return null;
     R.t=sl.length===1?trn(sl[0].name):J("Что входит","Құрамы");R.ln=sl.filter(function(x){return x.desc||/\d/.test(x.name)}).map(function(x){return[trn(x.name)+(x.desc?": "+trnDesc(x.desc):""),pstr(x)]});
-    if(!sl.every(function(x){return/\d+ ?шт/.test(x.name)}))R.p=[J("Вес и размер на сайте не указаны, их подскажет оператор.","Салмағы мен өлшемі сайтта көрсетілмеген, оператор айтады.")];R.wa=R.p.length?1:0;R.ids=sl;return R}
-  if(id==="ill"){R.t=J("Если плохо, сначала врач: 103","Жағдайыңыз нашар болса, алдымен дәрігер: 103");R.p=[J("Потом напишите нам, что и когда ели. Администратор разберётся.","Содан кейін не жегеніңізді және қашан жегеніңізді жазыңыз. Әкімші анықтайды.")];R.wa=1;return R}
-  if(id==="where"){h=hist();var m=h&&h.ts?Math.round((Date.now()-h.ts)/6e4):0;R.t=J("Везём обычно за 60–90 минут","Әдетте 60–90 минутта жеткіземіз");R.p=[(m>0&&m<300?J("С вашего заказа прошло "+m+" мин. ","Тапсырысыңыздан бері "+m+" мин өтті. "):"")+J("Считаем от подтверждения. Где заказ сейчас, скажет оператор: напишите в тот же чат WhatsApp.","Растаған сәттен есептейміз. Тапсырыс қазір қайда екенін оператор айтады: сол WhatsApp чатына жазыңыз.")];R.wa=1;R.go=[[J("Мои заказы","Менің тапсырыстарым"),"profile/"]];return R}
+    if(!sl.every(function(x){return/\d+ ?шт/.test(x.name)}))R.p=[J("Вес и размер на сайте не указаны.","Салмағы мен өлшемі сайтта көрсетілмеген.")];R.ids=sl;return R}
+  if(id==="ill"){R.t=J("Если плохо, сначала врач: 103","Жағдайыңыз нашар болса, алдымен дәрігер: 103");R.p=[J("Потом сообщите администратору ресторана, что и когда ели. Если была доставка, напишите в чат, куда отправляли заказ.","Содан кейін не жегеніңізді және қашан жегеніңізді мейрамхана әкімшісіне айтыңыз. Жеткізу болса, тапсырыс жіберген чатқа жазыңыз.")];return R}
+  if(id==="where"){h=hist();var m=h&&h.ts?Math.round((Date.now()-h.ts)/6e4):0;R.t=J("Везём обычно за 60–90 минут","Әдетте 60–90 минутта жеткіземіз");R.p=[(m>0&&m<300?J("С вашего заказа прошло "+m+" мин. ","Тапсырысыңыздан бері "+m+" мин өтті. "):"")+J("Считаем от подтверждения. Где заказ сейчас, скажет оператор: напишите в чат, куда отправили заказ.","Растаған сәттен есептейміз. Тапсырыс қазір қайда екенін оператор айтады: тапсырыс жіберген чатқа жазыңыз.")];R.go=[[J("Мои заказы","Менің тапсырыстарым"),"profile/"]];return R}
   if(id==="last"){h=hist();if(!h){R.t=J("На этом телефоне заказов ещё не было","Бұл телефонда әлі тапсырыс болмаған");R.p=[J("После первого запомню, и повторить можно будет одним словом.","Біріншісінен кейін есте сақтаймын, сонда бір сөзбен қайталауға болады.")];R.ch=1;return R}
     var S={};Object.keys(M).forEach(function(k){M[k].forEach(function(i){S[i.id]=i})});
     var l=[],miss=[];h.itemsList.forEach(function(e){var a=String(e.id).split("__"),i=S[a[0]],mo=null;if(!i||!kid(i)){miss.push(trn(e.name));return}if(a[1]){mo=String(i.mods||"").split("|").map(function(x){var p=x.split(":");return{l:p[0].trim(),p:parseInt(p[1])||0}}).filter(function(x){return x.l===a[1]})[0];if(!mo){miss.push(trn(e.name));return}}l.push({i:i,m:mo,q:e.qty,p:mo?mo.p:i.price})});
@@ -807,7 +806,7 @@ function own(id,M,t){
     if(g>0){R.p=[J("До бесплатной доставки по городу ещё "+mon(g)+" ₸. Вот чем добрать.","Қала бойынша тегін жеткізуге дейін тағы "+mon(g)+" ₸. Мынаны қосуға болады.")];if(g>900)R.kits=gapKits(M,g);else R.ids=filler(M,g)}
     else{R.p=[J("Доставка по городу бесплатная.","Қала бойынша жеткізу тегін.")];if(id==="fill"){R.p[0]+=J(" К этому подойдёт:"," Бұған мыналар жарасады:");R.ids=byName(M,["Сырные палочки","Фри","Цезарь","Fuse Tea","Coca-Cola / Fanta / Sprite","Соус сырный"])}}
     return R}
-  if(id==="call"){R.t=J("Напишите оператору в WhatsApp","WhatsApp-та операторға жазыңыз");R.p=[WAL];R.wa=1;return R}
+  if(id==="call"){R.t=J("Заказать можно прямо здесь","Тапсырысты осы жерден беруге болады");R.p=[J("Соберите корзину и нажмите «Оформить заказ». Он придёт к нам, там же ответим.","Себетті жинап, тапсырысты рәсімдеңіз. Ол бізге келеді, сонда жауап береміз.")];R.go=[[J("Ответы в Seven Гид","Seven Гидтегі жауаптар"),"faq/"]];R.ch=1;return R}
   if(id==="kcal"){R.t=J("Калории на сайте не указаны","Сайтта калория көрсетілмеген");R.p=[J("Состав открывается по нажатию на блюдо. Полегче обычно супы и салаты.","Құрамы тағамды басқанда ашылады. Жеңілірегі әдетте сорпа мен салат.")];R.ids=byName(M,["Салат свежий с курицей","Уха с лососем","Крем-суп чечевичный","Цезарь","Салат Ачичук","Том Ям с креветками"]);return R}
   if(id==="insta"){R.t="@seventimes.uralsk";R.p=[J("Это наш Instagram. Промокоды публикуем там и в Threads.","Бұл біздің Instagram. Промокодтарды сонда және Threads-те жариялаймыз.")];return R}
   if(id==="time"){R.t=J("Сейчас ","Қазір ")+hm(kzm());R.p=[state()];return R}
@@ -815,7 +814,7 @@ function own(id,M,t){
     var o=ids.filter(isOpen),mn=Math.min.apply(null,ids.map(function(b){return HR[b][0]}));
     R.t=id==="addr"?J("Три ресторана в Уральске","Оралда үш мейрамхана"):o.length===3?J("Да, сейчас открыты","Иә, қазір ашықпыз"):o.length?J("Сейчас открыто: ","Қазір ашық: ")+o.map(branchDisplayName).join(", "):J("Сейчас закрыто. Откроемся в ","Қазір жабық. Ашыламыз: ")+hm(mn);
     if(id==="open"&&/ (?:завтра|послезавтра|ертен|выходн|суббот|воскресен|праздник|новый год|нов\S* год|мереке|\d{1,2} (?:янв|фев|мар|апр|мая|июн|июл|авг|сен|окт|ноя|дек))/.test(t)){R.t=J("Работаем каждый день","Күн сайын жұмыс істейміз");R.hol=1}
-    R.ln=ids.map(function(b){return[branchDisplayName(b),hm(HR[b][0])+"–"+hm(HR[b][1])]});R.p=[R.hol?J("Это обычный график. Про праздничный день уточните в WhatsApp.","Бұл әдеттегі кесте. Мереке күні туралы WhatsApp-тан нақтылаңыз."):state()];if(R.hol)R.wa=1;R.go=[[J("Адреса и маршрут","Мекенжай мен бағыт"),"restaurants/"]];return R}
+    R.ln=ids.map(function(b){return[branchDisplayName(b),hm(HR[b][0])+"–"+hm(HR[b][1])]});R.p=[R.hol?J("Это обычный график. В праздники он может отличаться.","Бұл әдеттегі кесте. Мереке күндері өзгеруі мүмкін."):state()];R.go=[[J("Адреса и маршрут","Мекенжай мен бағыт"),"restaurants/"]];return R}
   if(id==="new"){R.t=J("Сезонное меню","Маусымдық мәзір");Object.keys(M).forEach(function(k){if(/^Сезонное/.test(k))R.ids=M[k].filter(kid)});return R.ids?R:null}
   if(id==="hot"){R.t=J("Холодное и со льдом","Салқын сусындар");R.p=[J("Лимонады, мохито и смузи готовим в ресторане и на самовывоз. В бутылках привезём.","Лимонад, мохито, смузи мейрамханада және өзіңіз алып кетуге. Бөтелкедегісін жеткіземіз.")];R.ids=[];Object.keys(M).forEach(function(k){if(/^(Лимонады|Напитки|Смузи)/.test(k))R.ids=R.ids.concat(M[k].filter(kid))});return R}
   if(id==="dear"){R.t=J("Найдём дешевле","Арзанырағын табамыз");R.adv="подешевле";return R}
@@ -844,12 +843,12 @@ function dishQ(t,M,early){
       R.key="pair";R.t=J("К этому подойдёт","Бұған мыналар жарасады");R.ids=byName(M,pr);if(R.ids.length)return R}}
   if(!k||early)return null;
   r=foodOf(t.replace(WP," ").replace(WC," ").replace(WE," "),M);
-  if(!r){if(k==="has"||k==="price"){var s=t.replace(WP," ").replace(WE," ").replace(WJ," ").trim();if(s&&s.split(" ").length<4){var n=ask(s,M);if(n.go.length||n.h==="ok"||n.h==="like"&&n.main.length<13||n.h==="veg"||/вегет|веган|постн/.test(s))return null;R.key="no";R.t=J("В меню такого нет","Мәзірде мұндай жоқ");if(n.h==="alt"&&n.main.length){R.p=[J("Вот что близко.","Міне, ұқсастары.")];R.ids=n.main}else{R.p=[J("Если вы не про еду, спросите в WhatsApp.","Тамақ туралы болмаса, WhatsApp-тан сұраңыз.")];R.wa=1;R.ch=1}return R}}return null}
+  if(!r){if(k==="has"||k==="price"){var s=t.replace(WP," ").replace(WE," ").replace(WJ," ").trim();if(s&&s.split(" ").length<4){var n=ask(s,M);if(n.go.length||n.h==="ok"||n.h==="like"&&n.main.length<13||n.h==="veg"||/вегет|веган|постн/.test(s))return null;R.key="no";R.t=J("В меню такого нет","Мәзірде мұндай жоқ");if(n.h==="alt"&&n.main.length){R.p=[J("Вот что близко.","Міне, ұқсастары.")];R.ids=n.main}else{R.p=[J("Если вы не про еду, посмотрите в Seven Гид.","Тамақ туралы болмаса, Seven Гидтен қараңыз.")];R.go=[[J("Открыть Seven Гид","Seven Гидті ашу"),"faq/"]];R.ch=1}return R}}return null}
   L=r.main.filter(kid);if(!L.length){R.key="stop";R.t=J("Сегодня закончилось","Бүгін таусылды");R.ids=r.main;return R}
   var qw=words(r.q||""),c1=qw.length?L.filter(function(x){var nw=words(x.name);return qw.every(function(y){return nw.some(function(z){return z===y||stem(z)===stem(y)||z.length>4&&dist(z,y,2)<=(z.length>7?2:1)})})}):[];
   i=L.length===1||full(L[0],t)?L[0]:c1.length===1?c1[0]:null;R.key=k;R.ids=r.main;
   if(i){R.ids=[i].concat(r.main.filter(function(x){return x!==i}).slice(0,5));if(k==="price"){R.t=pstr(i);R.t=R.t.charAt(0).toUpperCase()+R.t.slice(1);R.p=[trn(i.name)+(i.desc?". "+trnDesc(i.desc):"")]}
-    else if(k==="comp"){R.t=trn(i.name);R.p=[i.desc?trnDesc(i.desc):J("Состав этого блюда подскажет оператор.","Бұл тағамның құрамын оператор айтады."),pstr(i)];if(!i.desc)R.wa=1}
+    else if(k==="comp"){R.t=trn(i.name);R.p=[i.desc?trnDesc(i.desc):J("Состав на сайте не указан.","Құрамы сайтта көрсетілмеген."),pstr(i)];}
     else{R.t=J("Да, есть","Иә, бар");R.p=[trn(i.name)+". "+pstr(i)]}}
   else{if(k==="price")R.ids=r.main=L=L.slice().sort(function(a,b){return price(a)-price(b)});var P=L.map(price).filter(Boolean),mi=Math.min.apply(null,P),mx=Math.max.apply(null,P),d=mi===mx?mon(mi)+" ₸":J("от "+mon(mi)+" до "+mon(mx)+" ₸",mon(mi)+" ₸-ден "+mon(mx)+" ₸-ге дейін");
     if(k==="comp"){R.key=k;R.t=J("Что входит","Құрамы");R.ln=L.slice(0,4).filter(function(x){return x.desc}).map(function(x){return[trn(x.name)+": "+trnDesc(x.desc),pstr(x)]});return R.ln.length?R:null}R.t=k==="price"?d.charAt(0).toUpperCase()+d.slice(1):J("Да, есть","Иә, бар");R.p=[k==="price"?J("От дешёвых к дорогим.","Арзанынан қымбатына қарай."):d.charAt(0).toUpperCase()+d.slice(1)]}
@@ -970,7 +969,6 @@ function take(K){ /* весь набор одним касанием; дальш
   try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
   updBadge();lg("Взял набор из поиска",K.l.map(function(p){return p.i.name+(p.q>1?" ×"+p.q:"")}).join(", ")+" · "+K.sum);openCart()
 }
-var WN="77760709898";
 function chips(box,l){var c=el("div","find-ch ans-c");l.forEach(function(x){var b=el("button","",x[0]);b.type="button";b.addEventListener("click",function(){lg("Поиск: подсказка",x[0]);setQ(x[1]||x[0])});c.appendChild(b)});box.appendChild(c)}
 function starts(){var l=KZ?[["Екеумізге"],["Тойымды"],["Арзан"],["Ролл"],["Жаңа тағамдар"]]:[["На двоих"],["Посытнее","сытно"],["Недорого"],["Роллы"],["Новинки"]];hist()&&l.unshift([J("Как в прошлый раз","Өткен жолғыдай"),J("как обычно","кайталау")]);return l}
 function next(P){var l=[];if(!P.n&&!P.k)l.push([J("На двоих","Екеумізге")]);l.push([J("Подешевле","Арзанырақ")],[J("Посытнее","Тойымды")]);if(!P.A.ex.length)l.push([J("Без рыбы","Балықсыз")]);if(P.n>1&&!P.k)l.push([J("С ребёнком","Баламен")]);if(P.n&&P.n<4)l.push([J("На четверых","Төртеумізге")]);return l}
@@ -982,7 +980,6 @@ function answer(box,R){
   if(h.children.length)box.appendChild(h);
   if(R.kits)advice(box,{t:["",""],A:{g:[],ex:[]},l:R.kits,bare:1},"");
   if(R.cart){var c=el("button","adv-m",J("Открыть корзину","Себетті ашу"));c.type="button";c.addEventListener("click",function(){openCart()});box.appendChild(c)}
-  if(R.wa){var w=el("a","adv-m ans-w",J("Написать в WhatsApp","WhatsApp-қа жазу"));w.href="https://wa.me/"+WN+(R.wq?"?text="+encodeURIComponent(R.wq):"");w.target="_blank";w.rel="noopener noreferrer";w.addEventListener("click",function(){lg("Поиск: открыл WhatsApp",R.key)});box.appendChild(w)}
   R.go.forEach(function(g){var a=el("a","find-go",g[0]);a.href=g[1];a.addEventListener("click",function(){lg("Поиск: открыл страницу",g[0])});box.appendChild(a)});
   if(R.home){var m=el("button","adv-m",J("Листать меню","Мәзірді ашу"));m.type="button";m.addEventListener("click",function(){closeSearchOv()});box.appendChild(m)}
   R.ch&&chips(box,starts());R.cs&&chips(box,R.cs)}
@@ -1053,7 +1050,7 @@ function menu(q){
   var R=A?{main:A.ids?A.ids.slice(0,24):A.food?ask(q,menuData).main:[],more:[],go:[],h:"ok"}:P?{main:P.food?P.food.main:[],more:[],go:[],h:"ok"}:ask(q,menuData),O=P||A?null:other(q),pos=Object.create(null),n=0;
   if(A&&A.key==="no"&&(O=other(q.replace(/^(?:а\s+)?(?:у вас\s+)?(?:есть(?:\s+ли)?|сколько стоит)\s+/i,"")))){A=null;R={main:[],more:[],go:[],h:"none"}}
   if(!A&&!P&&!O&&!R.go.length&&(unk(q,R)||R.h==="none"&&words(q).length>1)){ /* не поняли: честно говорим и всё равно помогаем */
-    A={key:"?",t:J("Тут лучше спросить нас напрямую","Мұны бізден тікелей сұраған дұрыс"),p:[WAL],go:[],wa:1,wq:q.trim(),ch:1};R={main:[],more:[],go:[],h:"ok"}}
+    A={key:"?",t:J("Не совсем понял","Толық түсінбедім"),p:[J("Напишите проще: блюдо, сколько вас или сумму. Ответы на вопросы есть в Seven Гид.","Қарапайым жазыңыз: тағам, нешеусіз немесе сома. Сұрақтардың жауабы Seven Гидте.")],go:[[J("Открыть Seven Гид","Seven Гидті ашу"),"faq/"]],ch:1};R={main:[],more:[],go:[],h:"ok"}}
   if(!A&&!P&&R.main.length)DX={q:q.trim(),l:R.main.slice(),ts:Date.now()};
   if(!A&&P&&!P.help&&(P.key==="bday"||P.n>12||P.A.big))R.go=[GO.map(function(g){return g[2]}).indexOf("faq/#s9")];
   if(O&&(R.h==="none"||R.h==="alt")&&!R.go.length){R.main=[];R.more=[];R.h="none"}
