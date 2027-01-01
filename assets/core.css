@@ -190,6 +190,8 @@ html.ord-off .qty-sm .qty-btn:last-child{color:#c7c7cc!important}
 .brl-o:active{background:#f5f5f7}
 .brl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .brl-n{font-size:.76rem;letter-spacing:-.01em}
+.brl-g{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:#fbf1f3;color:#7a1128;font-style:normal;font-size:.58rem;letter-spacing:0;vertical-align:1px;white-space:nowrap}
+.brl-g[hidden]{display:none}
 .brl-s{font-size:.6rem;color:#8e8e93}
 .brl-s i{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#34c759;vertical-align:1px}
 .brl-s i.cl{background:#c7c7cc}
