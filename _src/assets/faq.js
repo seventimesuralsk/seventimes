@@ -1,7 +1,7 @@
 /* Поддержка в стиле справочника: поиск, баннер, разделы; в разделе вопросы с номерами — ответ раскрывается под вопросом,
    открытие другого вопроса закрывает предыдущий. «Поделиться», «Ответ был полезным?», форма «Забытые вещи» (WhatsApp, только 12:00–01:30). */
 !function(){
-var D=document,title=D.querySelector(".pg-title"),T0=title?title.textContent:"",depth=0,kk=D.documentElement.lang==="kk";
+var W=window,D=document,title=D.querySelector(".pg-title"),T0=title?title.textContent:"",depth=0,kk=D.documentElement.lang==="kk";
 var WA="77760709898";
 var TX=kk?{copied:"Сілтеме көшірілді",thanks:"Пікіріңізге рахмет!",eN:"Атыңызды көрсетіңіз",eP:"Телефон нөмірін дұрыс көрсетіңіз",eB:"Филиалды таңдаңыз",eC:"Затты сипаттаңыз",
   closed:"Қазір жіберу қолжетімсіз. Өтініштер күн сайын 12:00-ден 01:30-ға дейін қабылданады",open:"Жіберу күн сайын 12:00-ден 01:30-ға дейін қолжетімді",btn:"WhatsApp-қа жіберу",btnC:"12:00-ден бастап қолжетімді",
@@ -56,19 +56,46 @@ window.spBack=function(){
   history.replaceState(null,"",location.pathname+location.search);route();
 };
 // поиск
-var q=$("spQ"),res=$("spRes"),main=$("spMain"),idx=[];
-[].forEach.call(D.querySelectorAll(".sp-acc:not(#stop) .sp-it"),function(v){idx.push({id:v.id,q:v.getAttribute("data-q"),t:((v.textContent||"")+" "+(v.getAttribute("data-k")||"")).toLowerCase().replace(/ё/g,"е")})});
+var q=$("spQ"),res=$("spRes"),main=$("spMain"),E=null,ids=[],want=0,lgT=0;
+/* как гости спрашивают → какими словами написано в вопросах */
+var FS=`сколько цена стоимость почем платная бесплатная бағасы қанша=стоит бесплатные
+доставка доставить доставляете привезти привезете жеткізу курьер=доставка курьер
+время часы график режим работаете открыты закрываетесь кестесі жұмыс=работаете закрывается жұмыс
+адрес находитесь мекенжай қайда=адрес добраться
+каспи kaspi рассрочка кредит төлем=оплатить kaspi
+скидка скидки акция бонус кэшбек кешбэк жеңілдік=скидка жеңілдік
+промокод купон=промокоды промокод
+бронь забронировать столик стол үстел брондау=столик забронировать үстел
+торт десерт сладкое чизкейк тәтті=торт десерты десерт
+ребенок дети детский бала балалар=детьми детское детские балалар
+халяль халал свинина=халал
+вольт волт=wolt
+вайфай wifi интернет=wi
+парковка стоянка тұрақ=парковка тұрақ
+пиво алкоголь вино кальян=алкоголем пиво
+вернуть возврат отменить отмена қайтару=вернете отменить возврат
+работа вакансия вакансии жұмыс=работу вакансия
+день рождения туған күн=рождения туған
+ватсап вацап номер телефон=whatsapp`.split("\n").map(function(x){var p=x.split("=");return[p[0],p[1]]});
+function build(){
+  var d=[];[].forEach.call(D.querySelectorAll(".sp-acc:not(#stop) .sp-it"),function(v){ids.push({id:v.id,q:v.getAttribute("data-q")});
+    d.push({f:[[1,v.getAttribute("data-q")],[.9,v.getAttribute("data-k")||""],[.5,v.textContent||""]]})});
+  var st=Object.create(null);STFind.words("с со и в во на у о а же ли по к до из от или вы вас мы мне я это что как можно есть если ма ме ба бе па пе мен үшін және бар").forEach(function(w){st[w]=1});
+  E=STFind.make(d,FS,st)}
+function load(){if(want||W.STFind)return;want=1;var s=D.createElement("script");s.src=W._findSrc;s.onload=search;s.onerror=function(){want=0;s.remove()};D.head.appendChild(s)}
 function search(){
-  var s=(q.value||"").trim().toLowerCase().replace(/ё/g,"е");
+  var s=(q.value||"").trim().slice(0,80);
   if(!s){res.hidden=true;main.hidden=false;return}
+  if(!W.STFind){load();return}
+  if(!E)build();
   main.hidden=true;res.hidden=false;res.innerHTML="";
-  var w=s.split(/\s+/),n=0;
-  idx.forEach(function(x){if(w.every(function(k){return x.t.indexOf(k)>=0})){
-    var a=D.createElement("a");a.className="sp-row";a.href="faq/#"+x.id;
-    var r=D.createElement("span");r.className="sp-rt";r.textContent=x.q;var c=D.createElement("i");c.className="sp-ch";
-    a.appendChild(r);a.appendChild(c);res.appendChild(a);n++}});
+  var r=E.find(s),l=r.l.sort(function(a,b){return b.s-a.s||a.i-b.i}),top=l.length?l[0].s:0,n=0;
+  l.filter(function(x){return x.s>=top*.5}).slice(0,12).forEach(function(x){var t=ids[x.i],a=D.createElement("a");a.className="sp-row";a.href="faq/#"+t.id;
+    var c=D.createElement("span");c.className="sp-rt";c.textContent=t.q;var i=D.createElement("i");i.className="sp-ch";a.appendChild(c);a.appendChild(i);res.appendChild(a);n++});
   if(!n){var e=D.createElement("p");e.className="sp-none";e.textContent=res.getAttribute("data-none");res.appendChild(e)}
+  clearTimeout(lgT);lgT=setTimeout(function(){if(s.length>1&&!/\d{6}/.test(s.replace(/\D/g,"")))log("Искал в Seven Гид",s.toLowerCase()+(n?"":" (ничего не нашли)"))},1200);
 }
+q&&q.addEventListener("focus",load);
 q&&q.addEventListener("input",search);
 // баннер
 var bn=$("spBn"),dots=$("spDots"),cur=0,tm=null;

@@ -230,3 +230,26 @@ html.lite #promoCard-jan :before,html.lite #promoCard-jan :after,html.lite #jnOv
 @media(max-width:359px){#promoCard-jan{--x:50px;--s:72px}#promoCard-jan .promo-card-bottom-row{left:14px}#promoCard-jan .promo-card-label{max-width:66%}#promoCard-jan .promo-card-label-title{font-size:1.15rem}#promoCard-jan .promo-card-label-eyebrow{font-size:.64rem;white-space:nowrap}}
 
 .pk-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.payopt:disabled{opacity:.38;cursor:default}.pk-note{margin-top:10px;color:#6e6e73;font-size:.82rem;line-height:1.45}#deliveryWarn{margin:10px 0 18px}@media (min-width:700px){.pk-opts{grid-template-columns:repeat(4,1fr)}}
+/* поиск: пальцем можно нажать на найденное блюдо — слой поиска не перекрывает меню; под открытым блюдом строка прячется */
+.search-ov{pointer-events:none}
+.search-ov-backdrop{display:none}
+.search-ov-bar{pointer-events:auto}
+.mov.open~.search-ov{display:none!important}
+.search-input{font-size:16px;padding-right:40px}
+.search-x{position:absolute;top:0;right:0;width:40px;height:100%;border:0;background:0 0;color:#6e6e73;font-size:1.3rem;font-weight:400;line-height:1;cursor:pointer;display:none}
+body.srch-on .search-x{display:block}
+body.srch-on #promoBannersWrap,body.srch-on #promoCarousel,body.srch-on #promoCardsDots,body.srch-on #stickyHeader,body.srch-on #dkHero,body.srch-on #dkSide{display:none!important}
+.menu-content.srch{padding:0 var(--px) 150px;align-items:stretch;min-height:60vh}
+.srch .cat-section,.srch .items-grid{display:contents}
+.srch .sec-title{display:none}
+#findBox:empty{display:none}
+#findBox{padding:74px var(--px) 0;background:#f5f5f7}
+body:not(.srch-on) #findBox{display:none}
+.find-h{margin:0 2px 12px;color:#6e6e73;font-size:.84rem;line-height:1.45;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+.find-go{position:relative;display:block;width:100%;margin:0 0 10px;padding:16px 40px 16px 16px;border:0;border-radius:14px;background:#fff;color:#1d1d1f;font-size:.94rem;font-weight:400;line-height:1.35;text-align:left;text-decoration:none;cursor:pointer}
+.find-go:after{content:"";position:absolute;top:50%;right:18px;width:8px;height:8px;border-right:1.5px solid #86868b;border-top:1.5px solid #86868b;transform:translateY(-50%) rotate(45deg)}
+.find-br em{display:block;margin-top:4px;color:#7a1128;font-style:normal;font-size:.84rem}
+.find-ch{display:flex;flex-wrap:wrap;gap:8px}
+.find-ch button{padding:11px 16px;border:0;border-radius:999px;background:#fff;color:#1d1d1f;font-size:.88rem;font-weight:400;cursor:pointer}
+.find-more{order:1000;grid-column:1/-1;margin:16px 2px 2px;color:#6e6e73;font-size:.84rem}
+.srch>.find-br{order:999;grid-column:1/-1;margin:0}
