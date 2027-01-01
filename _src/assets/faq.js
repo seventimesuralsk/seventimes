@@ -56,7 +56,7 @@ window.spBack=function(){
 };
 // поиск
 var q=$("spQ"),res=$("spRes"),main=$("spMain"),idx=[];
-[].forEach.call(D.querySelectorAll(".sp-acc:not(#stop) .sp-it"),function(v){idx.push({id:v.id,q:v.getAttribute("data-q"),t:(v.textContent||"").toLowerCase().replace(/ё/g,"е")})});
+[].forEach.call(D.querySelectorAll(".sp-acc:not(#stop) .sp-it"),function(v){idx.push({id:v.id,q:v.getAttribute("data-q"),t:((v.textContent||"")+" "+(v.getAttribute("data-k")||"")).toLowerCase().replace(/ё/g,"е")})});
 function search(){
   var s=(q.value||"").trim().toLowerCase().replace(/ё/g,"е");
   if(!s){res.hidden=true;main.hidden=false;return}
