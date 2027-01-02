@@ -685,10 +685,23 @@ var AL={}; /* другие написания: {SET:"СЕТ"} */
 function norm(v){v=String(v||"").toUpperCase();return C.hasOwnProperty(v)?v:AL.hasOwnProperty(v)?AL[v]:""}
 function get(){try{return norm(localStorage.getItem(KEY))}catch(e){return""}}
 function put(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}
-function night(){var m=new Date(Date.now()+18e6),h=m.getUTCHours();return h>=22||h<1}
+/* время берём с сервера: переведённые часы на телефоне не оживляют просроченный код */
+var OFF=0,TS=0;function now(){return Date.now()+OFF}
+function sync(){if(TS||!window.fetch)return;TS=1;fetch("version.json?t="+Date.now(),{method:"HEAD",cache:"no-store"}).then(function(r){var d=Date.parse(r.headers.get("date")||"");if(d&&Math.abs(d-Date.now())>12e4){OFF=d-Date.now();try{renderCart()}catch(x){}}}).catch(function(){TS=0})}
+/* один код: один раз на гостя, и не больше одного кода в день, чтобы заказ не дробили ради подарков.
+   Смотрим и в свою отметку, и в историю заказов: стереть что-то одно мало. По номеру телефона сверяет сервер или кассир */
+var UK="st_code_used";
+function used(){var u={};try{var j=JSON.parse(localStorage.getItem(UK)||"{}");for(var i in j)if(C.hasOwnProperty(i)||+j[i])u[i]=+j[i]||1}catch(x){}
+try{JSON.parse(localStorage.getItem("st_order_history")||"[]").forEach(function(o){var m=/🎁 Подарок по коду ([^\s:]+):/.exec(o&&o.msg||"");if(m)u[m[1]]=Math.max(u[m[1]]||0,+o.ts||1)})}catch(x){}return u}
+function burn(k){var u=used();u[k]=now();try{localStorage.setItem(UK,JSON.stringify(u))}catch(x){}}
+function day(t){return Math.floor((t+18e6)/864e5)}
+function spent(k){var u=used(),d=day(now());if(Object.prototype.hasOwnProperty.call(u,k))return L("Вы уже использовали этот код","Бұл кодты пайдаланып қойғансыз");
+for(var i in u)if(day(u[i])>=d)return L("Один код в день. Следующий можно завтра","Күніне бір код. Келесісін ертең енгізіңіз");return""}
+function night(){var m=new Date(now()+18e6),h=m.getUTCHours();return h>=22||h<1}
 /* состояние кода: ok — подарок положен; иначе why — что мешает */
 function state(order){var k=get();if(!k)return null;var c=C[k],s={k:k,g:c.g,gn:L(c.g,c.gk)};
-if(Date.now()<c.a||Date.now()>=c.z){s.why=Date.now()<c.a?L("Код ещё не начал действовать","Код әлі іске қосылған жоқ"):L("Код больше не действует","Кодтың мерзімі өтті");return s}
+var sp=spent(k);if(sp){s.why=sp;return s}
+if(now()<c.a||now()>=c.z){s.why=now()<c.a?L("Код ещё не начал действовать","Код әлі іске қосылған жоқ"):L("Код больше не действует","Кодтың мерзімі өтті");return s}
 if(order&&oType!=="delivery"){s.why=L("Подарок едет только с доставкой","Сыйлық тек жеткізумен беріледі");return s}
 if(_oBranch&&(!BR[_oBranch]||c.only&&c.only!==_oBranch)){s.why=c.only?L("Код работает при доставке с Абулхаир Хана 177","Код Абулхаир Хана 177 филиалынан жеткізгенде жұмыс істейді"):L("Код работает при доставке с Самала 70/3 и Абулхаир Хана 177","Код Самал 70/3 және Абулхаир Хана 177 филиалдарынан жеткізгенде жұмыс істейді");return s}
 if(order&&!_oBranch){s.why=L("Выберите филиал","Филиалды таңдаңыз");return s}
@@ -699,19 +712,19 @@ var TK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 function css(){if(document.getElementById("pcCss"))return;var e=document.createElement("style");e.id="pcCss";
 e.textContent=".pcd{margin:0 0 14px}.pcd form{display:flex;align-items:center;margin:0;height:54px;box-sizing:border-box;background:#fbf1f3;border:1px solid #e3bcc5;border-radius:16px;padding:0 6px 0 14px;transition:border-color .2s}.pcd form:focus-within{border-color:#7a1128}.pcd form.bad{border-color:#b3261e}.pcd .pcw{flex:none;width:16px;height:16px;margin-right:10px;box-sizing:border-box;border:1.5px solid #e3bcc5;border-top-color:#7a1128;border-radius:50%;opacity:0}.pcd .wait .pcw{opacity:1;animation:jnS .7s linear infinite;animation-duration:.7s!important}.pcd svg{flex:none;width:22px;height:22px;color:#7a1128}.pcd input{flex:1;min-width:0;height:100%;border:0;padding:0 10px;font:400 16px -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:#1d1d1f;background:none;text-transform:uppercase;outline:0;border-radius:0;-webkit-appearance:none}.pcd input::placeholder{text-transform:none;color:#7a1128;opacity:1;font-size:15px}@media(max-width:374px){.pcd form{padding-left:10px}.pcd input{padding:0 6px}.pcd input::placeholder{font-size:14px}}.pcd button{height:42px;border:0;border-radius:11px;padding:0 16px;background:#fff;color:#7a1128;font:400 .82rem -apple-system,BlinkMacSystemFont,Inter,sans-serif;cursor:pointer;flex:none}.pcd .pcr{display:flex;align-items:center;gap:12px;background:#fbf1f3;border:1px solid #e3bcc5;border-radius:16px;padding:10px 4px 10px 14px}.pcd .pcr div{flex:1;min-width:0}.pcd .pcr b{display:block;font-weight:400;font-size:.84rem;color:#1d1d1f}.pcd .pcr span{display:block;font-size:.72rem;line-height:1.4;color:#6e6e73;margin-top:2px}.pcd .pcr button{background:none;padding:0 12px;font-size:1.1rem}.pcd .pce{font-size:.8rem;color:#b3261e;margin:7px 0 0 14px}.pcd .pce:empty{display:none}";document.head.appendChild(e)}
 function paint(){var t=document.getElementById("cartTotal"),row=t&&t.closest(".trow"),e=document.getElementById("pcBox");if(!row)return;if(!cart.length){e&&e.remove();return}
-css();if(!e){e=document.createElement("div");e.id="pcBox";e.className="pcd";var d=document.getElementById("cartDel");row.parentNode.insertBefore(e,d&&d.parentNode===row.parentNode?d:row)}
+css();sync();if(!e){e=document.createElement("div");e.id="pcBox";e.className="pcd";var d=document.getElementById("cartDel");row.parentNode.insertBefore(e,d&&d.parentNode===row.parentNode?d:row)}
 var s=state(),sig=s?s.k+"|"+(s.why||"ok"):"in";if(e.getAttribute("data-s")===sig)return;e.setAttribute("data-s",sig);
 if(!s){e.innerHTML='<form>'+TK+'<input id="pcIn" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="'+L("Промокод","Промокод")+'" placeholder="'+L("Введите промокод","Промокодты енгізіңіз")+'"><i class="pcw" aria-hidden="true"></i></form><div class="pce" role="alert"></div>';
 /* проверяем сами: пауза в наборе 0,5 с, «Готово» на клавиатуре или уход из поля. Пробел ввести нельзя */
 var F=e.firstChild,I=document.getElementById("pcIn"),E=e.querySelector(".pce"),tm=0;
-function mark(x){E.textContent=x?L("Такого кода нет","Мұндай код жоқ"):"";F.classList.toggle("bad",!!x);I.setAttribute("aria-invalid",x?"true":"false")}
-function check(){clearTimeout(tm);tm=0;F.classList.remove("wait");if(!I.isConnected||!I.value)return;var k=norm(I.value);if(!k)return mark(1);I.blur();put(k);try{logGuestEvent("Промокод введён",k)}catch(x){}paint()}
+function mark(x){E.textContent=x===1?L("Такого кода нет","Мұндай код жоқ"):x||"";F.classList.toggle("bad",!!x);I.setAttribute("aria-invalid",x?"true":"false")}
+function check(){clearTimeout(tm);tm=0;F.classList.remove("wait");if(!I.isConnected||!I.value)return;var k=norm(I.value);if(!k)return mark(1);var sp=spent(k);if(sp){try{logGuestEvent("Промокод повторно",k)}catch(x){}return mark(sp)}I.blur();put(k);try{logGuestEvent("Промокод введён",k)}catch(x){}paint()}
 I.addEventListener("beforeinput",function(ev){if(ev.data&&!/\S/.test(ev.data)&&ev.cancelable)ev.preventDefault()});
 I.addEventListener("input",function(){if(/\s/.test(I.value)){var p=I.value.slice(0,I.selectionStart).replace(/\s+/g,"").length;I.value=I.value.replace(/\s+/g,"");try{I.setSelectionRange(p,p)}catch(x){}}
 clearTimeout(tm);tm=0;mark(0);F.classList.toggle("wait",!!I.value);if(I.value)tm=setTimeout(check,500)});
 I.addEventListener("blur",function(){tm&&check()});
 F.onsubmit=function(ev){ev.preventDefault();check()};return}
-e.innerHTML='<div class="pcr">'+TK+'<div><b>'+(s.ok?_esc(s.gn)+L(" в подарок"," сыйлыққа"):L("Код ","Код ")+s.k)+'</b><span>'+_esc(s.ok?L("Код "+s.k+", при доставке","Код "+s.k+", жеткізумен"):s.why)+'</span></div>'+(s.ok?"":'<button type="button" aria-label="'+L("Убрать код","Кодты алып тастау")+'">×</button>')+'</div>';
+e.innerHTML='<div class="pcr">'+TK+'<div><b>'+(s.ok?_esc(s.gn)+L(" в подарок"," сыйлыққа"):L("Код ","Код ")+s.k)+'</b><span>'+_esc(s.ok?L("Код "+s.k+", один на весь заказ","Код "+s.k+", бүкіл тапсырысқа біреу"):s.why)+'</span></div>'+(s.ok?"":'<button type="button" aria-label="'+L("Убрать код","Кодты алып тастау")+'">×</button>')+'</div>';
 /* подарок положен — код убрать нельзя; крестик есть, только пока код не даёт подарка */
 var X=e.querySelector("button");if(X)X.onclick=function(){put("");paint()}}
 var rc=renderCart;renderCart=function(){var r=rc.apply(this,arguments);try{paint()}catch(x){}return r};
@@ -720,10 +733,10 @@ function sumRow(){var o=document.getElementById("osum");if(!o)return;var p=docum
 var rs=renderSum;renderSum=function(){var r=rs.apply(this,arguments);try{sumRow()}catch(x){}return r};
 var om=document.getElementById("orderMov");om&&om.addEventListener("click",function(){setTimeout(function(){try{sumRow()}catch(x){}},60)});
 /* в сообщение и журнал заказов. Строка с 🎁 сама вырезается при «Повторить заказ» */
-var cs=confirmAndSendOrder;confirmAndSendOrder=function(){var used="";try{if(!_orderSending){var s=state(1);if(s&&s.ok&&_pendingOrderMsg.indexOf("🎁")<0){used=s.k;_pendingOrderMsg=_pendingOrderMsg.replace(/(\nИтого: [^\n]*\n)/,function(m){return m+"🎁 Подарок по коду "+s.k+": "+s.g+"\n"});_pendingStatsDetails=String(_pendingStatsDetails).replace(" | Товары:"," | Промокод:"+s.k+" ("+s.g+") | Товары:")}}}catch(x){}
-var r=cs.apply(this,arguments);if(used){put("");try{logGuestEvent("Заказ с промокодом",used)}catch(x){}}return r};
+var cs=confirmAndSendOrder;confirmAndSendOrder=function(){var uk="";try{if(!_orderSending){var s=state(1);if(s&&s.ok&&_pendingOrderMsg.indexOf("🎁")<0){uk=s.k;burn(uk);_pendingOrderMsg=_pendingOrderMsg.replace(/(\nИтого: [^\n]*\n)/,function(m){return m+"🎁 Подарок по коду "+s.k+": "+s.g+"\n"});_pendingStatsDetails=String(_pendingStatsDetails).replace(" | Товары:"," | Промокод:"+s.k+" ("+s.g+") | Товары:")}}}catch(x){}
+var r=cs.apply(this,arguments);if(uk){put("");try{logGuestEvent("Заказ с промокодом",uk)}catch(x){}}return r};
 /* ссылка из сторис: код уже в корзине */
-try{var q=norm(new URLSearchParams(location.search).get("code"));if(q){put(q);logGuestEvent("Пришёл по ссылке с промокодом",q);var c=C[q];setTimeout(function(){showToast(L("Код "+q+" в корзине. Добавьте "+c.w,"Код "+q+" себетте. "+c.w+" қосыңыз"))},1500)}}catch(x){}
+try{var q=norm(new URLSearchParams(location.search).get("code"));var cu=state(),sq=q&&spent(q);if(q&&sq)setTimeout(function(){showToast(sq)},1500);else if(q&&!(cu&&cu.ok)){put(q);logGuestEvent("Пришёл по ссылке с промокодом",q);var c=C[q];setTimeout(function(){showToast(L("Код "+q+" в корзине. Добавьте "+c.w,"Код "+q+" себетте. "+c.w+" қосыңыз"))},1500)}}catch(x){}
 }();
 
 /* Новый сезон «Перезагрузка»: карточка на главной и старая ссылка из сторис /?new=1 ведут на страницу perezagruzka/ */
