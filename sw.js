@@ -7,7 +7,7 @@
 //    просто добавляются в него по мере просмотра, старые остаются лежать вечно
 //    (пока сам браузер гостя не решит почистить место на диске).
 
-const APP_CACHE = "seventimes-app-98670bd6";
+const APP_CACHE = "seventimes-app-5ff48ab5";
 const IMAGE_CACHE = "seventimes-images"; // без номера версии — стабильное имя навсегда
 
 const APP_SHELL = [
@@ -15,7 +15,7 @@ const APP_SHELL = [
   "assets/core.css?v=7d97e326",
   "assets/core.js?v=f9047c78",
   "assets/menu.js?v=9c8dc205",
-  "assets/find.js?v=eaae2ac3"
+  "assets/find.js?v=10a3c824"
 ];
 
 self.addEventListener("install", function (event) {
